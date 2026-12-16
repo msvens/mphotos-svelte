@@ -30,6 +30,14 @@
 	const IMAGE_CLASSES_DESKTOP =
 		'w-auto h-auto max-h-[calc(100vh-200px)] object-contain transition-all duration-300';
 	const IMAGE_CLASSES_MOBILE = 'max-w-full max-h-full self-start transition-all duration-300';
+	// Images only ever shrink (max-*), which is fine for a large jpeg. A transcoded mp4 is often
+	// small, so videos take a definite size instead: the full photo-area height on desktop, the
+	// full width on mobile. The other side follows from the <video> width/height attributes, so the
+	// player keeps the video's own shape; object-contain covers the max-w/max-h-capped cases.
+	const VIDEO_CLASSES_DESKTOP =
+		'h-[calc(100vh-200px)] w-auto max-w-full object-contain transition-all duration-300';
+	const VIDEO_CLASSES_MOBILE =
+		'w-full h-auto max-h-[80dvh] object-contain self-start transition-all duration-300';
 
 	interface PhotoDeckProps {
 		photos: PhotoMetadata[];
@@ -88,6 +96,15 @@
 	let controlClass = $derived(cs.color === '#ffffff' ? 'text-white' : 'text-gray-900');
 	let isInPhotostream = $derived(photoState.streamIds.has(currentPhoto?.id ?? ''));
 	let isVideo = $derived(currentPhoto?.kind === 'video');
+	let mediaClasses = $derived(
+		viewport.isMobile
+			? isVideo
+				? VIDEO_CLASSES_MOBILE
+				: IMAGE_CLASSES_MOBILE
+			: isVideo
+				? VIDEO_CLASSES_DESKTOP
+				: IMAGE_CLASSES_DESKTOP
+	);
 
 	// After a crop/rotate the server overwrites the file at the same URL, so append the store's
 	// edit version to force a refetch. Untouched photos get no suffix.
@@ -413,7 +430,7 @@
 			<div class="relative flex w-full items-center justify-center">
 				{@render media(
 					currentPhoto,
-					viewport.isMobile ? IMAGE_CLASSES_MOBILE : IMAGE_CLASSES_DESKTOP,
+					mediaClasses,
 					withVersion(
 						photosService.getDynamicImageUrl(currentPhoto, viewport.isPortrait, viewport.isMobile)
 					)
