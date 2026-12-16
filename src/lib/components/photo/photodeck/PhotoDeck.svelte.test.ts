@@ -260,6 +260,15 @@ describe('PhotoDeck', () => {
 			expect(shown().getAttribute('src')).toBe('/api/images/a.jpg');
 		});
 
+		it('only shrinks a photo to fit, never stretches it', async () => {
+			renderWithApp(PhotoDeck, { state: appState(), props: { ...base, photoId: 'a' } });
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' }));
+
+			expect(shown()).toHaveClass('w-auto', 'max-w-full', 'h-auto', 'max-h-full');
+			expect(shown()).not.toHaveClass('w-full');
+		});
+
 		it('closes on Escape', async () => {
 			// The React overlay had no keyboard exit at all.
 			renderWithApp(PhotoDeck, { state: appState(), props: { ...base, photoId: 'a' } });
@@ -560,6 +569,16 @@ describe('PhotoDeck', () => {
 			await fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' }));
 
 			expect(player().getAttribute('src')).toBe('/api/images/v.mp4');
+		});
+
+		// The mp4 is often smaller than the screen, and max-* sizing never scales it up.
+		it('fills the fullscreen overlay rather than staying at its native size', async () => {
+			renderWithApp(PhotoDeck, { state: appState(), props: withVideo });
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' }));
+
+			expect(player()).toHaveClass('h-full', 'w-full', 'object-contain');
+			expect(player()).not.toHaveClass('w-auto');
 		});
 
 		it('leaves the arrow keys to a focused player', async () => {
