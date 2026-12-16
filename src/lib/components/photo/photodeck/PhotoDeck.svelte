@@ -304,9 +304,14 @@
 			class="flex h-full w-full items-center justify-center"
 			{@attach swipe({ onPrevious: goPrevious, onNext: goNext })}
 		>
+			<!-- max-* only ever shrinks, so a photo relies on its full-size original being larger than
+			     the screen. A video's mp4 is often smaller, so it fills the box instead and
+			     object-contain letterboxes it. -->
 			{@render media(
 				currentPhoto,
-				'h-auto max-h-full w-auto max-w-full object-contain',
+				isVideo
+					? 'h-full w-full object-contain'
+					: 'h-auto max-h-full w-auto max-w-full object-contain',
 				withVersion(photosService.getPhotoUrl(currentPhoto.id))
 			)}
 		</div>
