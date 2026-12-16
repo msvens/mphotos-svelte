@@ -197,6 +197,12 @@ describe('PhotoDeck', () => {
 	});
 
 	describe('images', () => {
+		it('only shrinks to fit the page, never stretches', () => {
+			renderWithApp(PhotoDeck, { state: appState(), props: { ...base, photoId: 'a' } });
+
+			expect(shown()).toHaveClass('w-auto', 'h-auto', 'max-h-[calc(100vh-200px)]');
+		});
+
 		it('serves the full image on desktop', () => {
 			renderWithApp(PhotoDeck, { state: appState(), props: { ...base, photoId: 'a' } });
 			expect(shown().getAttribute('src')).toBe('/api/images/a.jpg');
@@ -579,6 +585,21 @@ describe('PhotoDeck', () => {
 
 			expect(player()).toHaveClass('h-full', 'w-full', 'object-contain');
 			expect(player()).not.toHaveClass('w-auto');
+		});
+
+		// A small mp4 must scale up in the page too, not sit at its native size like an image would.
+		it('takes the full photo-area height on desktop', () => {
+			renderWithApp(PhotoDeck, { state: appState(), props: withVideo });
+
+			expect(player()).toHaveClass('h-[calc(100vh-200px)]', 'w-auto', 'max-w-full');
+			expect(player()).not.toHaveClass('h-auto');
+		});
+
+		it('takes the full width on mobile', () => {
+			setViewport({ mobile: true, portrait: true });
+			renderWithApp(PhotoDeck, { state: appState(), props: withVideo });
+
+			expect(player()).toHaveClass('w-full', 'h-auto', 'max-h-[80dvh]', 'object-contain');
 		});
 
 		it('leaves the arrow keys to a focused player', async () => {
