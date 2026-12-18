@@ -121,16 +121,28 @@ describe('AppState.login / logout', () => {
 		expect(app.user).toEqual(mockUser);
 	});
 
-	it('logout clears user even if the request fails', async () => {
+	it('logout keeps the public profile but drops the owner-only fields', async () => {
+		vi.mocked(authService.logout).mockResolvedValue({ authenticated: false });
+
+		const app = new AppState();
+		app.isUser = true;
+		app.user = { ...mockUser, photoStreamAlbumId: 'stream', driveFolderId: 'd', config: '{}' };
+		await app.logout();
+
+		expect(app.isUser).toBe(false);
+		expect(app.user).toEqual({ ...mockUser, photoStreamAlbumId: '' });
+	});
+
+	it('logout takes effect even if the request fails', async () => {
 		vi.mocked(authService.logout).mockRejectedValue(new Error('nope'));
 
 		const app = new AppState();
 		app.isUser = true;
-		app.user = mockUser;
+		app.user = { ...mockUser, photoStreamAlbumId: 'stream' };
 		await app.logout();
 
 		expect(app.isUser).toBe(false);
-		expect(app.user).toEqual(defaultUser);
+		expect(app.user.photoStreamAlbumId).toBe('');
 	});
 });
 
