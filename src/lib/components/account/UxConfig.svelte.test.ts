@@ -114,6 +114,20 @@ describe('UxConfig', () => {
 			expect(userService.updatePhotostream).not.toHaveBeenCalled();
 		});
 
+		it('saves the chosen landing page gallery', async () => {
+			renderWithApp(UxConfig, { state: loggedInState() });
+			expect(screen.getByLabelText('Grid')).toBeChecked();
+
+			await fireEvent.click(screen.getByLabelText('Carousel on mobile only'));
+			await fireEvent.click(saveButton());
+
+			await vi.waitFor(() =>
+				expect(userService.updateUserConfig).toHaveBeenCalledWith(
+					expect.objectContaining({ photoGallery: 'carousel-mobile' })
+				)
+			);
+		});
+
 		it('writes a changed photostream album to its own endpoint', async () => {
 			const state = loggedInState({}, 'a1');
 			renderWithApp(UxConfig, { state });

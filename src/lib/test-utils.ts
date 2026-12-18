@@ -6,15 +6,19 @@ import { ToastState, TOAST_STATE_KEY } from '$lib/stores/toast.svelte';
 import { PhotoState, PHOTO_STATE_KEY } from '$lib/stores/photos.svelte';
 
 /**
- * Pretend the viewport is a phone and/or in portrait. Call **before** `render` —
+ * Pretend the viewport is a phone, in portrait and/or prefers reduced motion. Call **before** `render` —
  * `MediaQuery` reads `matchMedia` when it's constructed, which is at mount.
  *
  * `setupTests.ts` installs a stub that matches nothing (desktop, landscape); this
  * replaces it for one test.
  */
-export function setViewport({ mobile = false, portrait = false } = {}) {
+export function setViewport({ mobile = false, portrait = false, reducedMotion = false } = {}) {
 	vi.stubGlobal('matchMedia', (query: string) => ({
-		matches: query.includes('orientation: portrait') ? portrait : mobile,
+		matches: query.includes('prefers-reduced-motion')
+			? reducedMotion
+			: query.includes('orientation: portrait')
+				? portrait
+				: mobile,
 		media: query,
 		onchange: null,
 		addEventListener: () => {},
