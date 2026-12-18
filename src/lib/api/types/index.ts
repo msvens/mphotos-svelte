@@ -154,6 +154,8 @@ export interface UXConfig {
 	showBio: boolean;
 	photoBackgroundColor: string;
 	photoBorders: 'none' | 'all' | 'left-right';
+	/** How guests see the landing page's photos. The owner always gets the grid. */
+	photoGallery: 'grid' | 'carousel' | 'carousel-mobile';
 	denseTopBar: boolean;
 	denseBottomBar: boolean;
 	windowFullScreen: boolean;

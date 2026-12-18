@@ -7,14 +7,20 @@
 	import Section from '$lib/components/layout/Section.svelte';
 	import Bio from '$lib/components/home/Bio.svelte';
 	import PhotoGrid from '$lib/components/photo/PhotoGrid.svelte';
+	import PhotoCarousel from '$lib/components/photo/carousel/PhotoCarousel.svelte';
 	import PhotoAlbumsDialog from '$lib/components/photo/PhotoAlbumsDialog.svelte';
 	import ToggleSwitch from '$lib/components/ui/ToggleSwitch.svelte';
 	import Tooltip from '$lib/components/ui/Tooltip.svelte';
+	import { createViewport } from '$lib/viewport.svelte';
 	import type { PhotoMetadata } from '$lib/api/types';
 
 	const app = getAppState();
 	const photoState = getPhotoState();
 	const toast = getToastState();
+	const viewport = createViewport();
+
+	/** Fewer photos than this leave the carousel looking empty. */
+	const MIN_CAROUSEL_PHOTOS = 8;
 
 	/** Owner only. Off shows every photo; on narrows to the photostream album. */
 	let showPhotostream = $state(false);
@@ -38,6 +44,14 @@
 
 	// Both lists are already in memory, so flipping the switch never refetches.
 	let photos = $derived(showPhotostream ? photoState.streamPhotos : photoState.photos);
+
+	// Guests only: the owner's album and photostream buttons need the grid.
+	let showCarousel = $derived(
+		!app.isUser &&
+			photos.length >= MIN_CAROUSEL_PHOTOS &&
+			(app.uxConfig.photoGallery === 'carousel' ||
+				(app.uxConfig.photoGallery === 'carousel-mobile' && viewport.isPhone))
+	);
 
 	// Only an owner looking at everything, and only photos outside the stream.
 	const dimPhoto = (photo: PhotoMetadata) =>
@@ -107,14 +121,21 @@
 		{/if}
 
 		<Section>
-			<PhotoGrid
-				{photos}
-				columns={app.uxConfig.photoGridCols}
-				spacing={app.uxConfig.photoGridSpacing}
-				linkTo="/photo"
-				{dimPhoto}
-				overlay={app.isUser ? streamOverlay : undefined}
-			/>
+			{#if showCarousel}
+				<!-- Undoes <main>'s padding on phones, so the ring runs to the edges of the screen. -->
+				<div class="max-sm:-mx-4">
+					<PhotoCarousel {photos} linkTo="/photo" />
+				</div>
+			{:else}
+				<PhotoGrid
+					{photos}
+					columns={app.uxConfig.photoGridCols}
+					spacing={app.uxConfig.photoGridSpacing}
+					linkTo="/photo"
+					{dimPhoto}
+					overlay={app.isUser ? streamOverlay : undefined}
+				/>
+			{/if}
 		</Section>
 	</div>
 {/if}

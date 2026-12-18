@@ -13,6 +13,7 @@ export const defaultUXConfig: UXConfig = {
 	showBio: true,
 	photoBackgroundColor: Colors.Black,
 	photoBorders: 'none',
+	photoGallery: 'grid',
 	denseTopBar: false,
 	denseBottomBar: false,
 	windowFullScreen: false

@@ -27,6 +27,7 @@ const mockConfig: UXConfig = {
 	showBio: true,
 	photoBackgroundColor: '#121212',
 	photoBorders: 'none',
+	photoGallery: 'grid',
 	denseTopBar: false,
 	denseBottomBar: false,
 	windowFullScreen: false

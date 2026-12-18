@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/svelte';
 import { photosService, albumsService } from '$lib/api/services';
 import { AppState, defaultUXConfig } from '$lib/stores/app.svelte';
-import { renderWithApp } from '$lib/test-utils';
+import { renderWithApp, setViewport } from '$lib/test-utils';
 import type { PhotoMetadata, PhotoList, UXConfig } from '$lib/api/types';
 import Home from './+page.svelte';
 
@@ -91,6 +91,47 @@ describe('home page', () => {
 			renderWithApp(Home, { state: state(false) });
 			await vi.waitFor(() => expect(tiles()).toHaveLength(1));
 			expect(screen.getByAltText('Title a').className).toContain('opacity-100');
+		});
+	});
+
+	describe('gallery setting', () => {
+		const many = list(...Array.from({ length: 8 }, (_, i) => `p${i}`));
+		const carousel = () => screen.queryByRole('region', { name: 'Photo carousel' });
+
+		beforeEach(() => {
+			vi.mocked(photosService.getPhotos).mockResolvedValue(many);
+		});
+		afterEach(() => vi.unstubAllGlobals());
+
+		async function open(
+			photoGallery: UXConfig['photoGallery'],
+			{ owner = false, mobile = false, photos = many } = {}
+		) {
+			vi.mocked(photosService.getPhotos).mockResolvedValue(photos);
+			setViewport({ mobile });
+			renderWithApp(Home, { state: state(owner, ALBUM, { photoGallery }) });
+			await vi.waitFor(() => expect(tiles()).toHaveLength(photos.length));
+		}
+
+		it.each([
+			['grid', true, false],
+			['carousel', false, true],
+			['carousel', true, true],
+			['carousel-mobile', false, false],
+			['carousel-mobile', true, true]
+		] as const)('%s, on a phone: %s, shows the carousel: %s', async (setting, mobile, expected) => {
+			await open(setting, { mobile });
+			expect(carousel() !== null).toBe(expected);
+		});
+
+		it('always gives the owner the grid', async () => {
+			await open('carousel', { owner: true });
+			expect(carousel()).toBeNull();
+		});
+
+		it('falls back to the grid for a handful of photos', async () => {
+			await open('carousel', { photos: list('a', 'b', 'c') });
+			expect(carousel()).toBeNull();
 		});
 	});
 
