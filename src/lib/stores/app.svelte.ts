@@ -14,6 +14,7 @@ export const defaultUXConfig: UXConfig = {
 	photoBackgroundColor: Colors.Black,
 	photoBorders: 'none',
 	photoGallery: 'grid',
+	carouselStyle: 'flip',
 	denseTopBar: false,
 	denseBottomBar: false,
 	windowFullScreen: false

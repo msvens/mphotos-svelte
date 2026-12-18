@@ -51,8 +51,8 @@ describe('PhotoCarousel', () => {
 	});
 	afterEach(() => vi.unstubAllGlobals());
 
-	const show = (photos: PhotoMetadata[]) =>
-		render(PhotoCarousel, { props: { photos, linkTo: '/photo' } });
+	const show = (photos: PhotoMetadata[], cardStyle: 'flip' | 'full' = 'flip') =>
+		render(PhotoCarousel, { props: { photos, linkTo: '/photo', cardStyle } });
 
 	it('shows an empty state with no photos', () => {
 		show([]);
@@ -142,6 +142,22 @@ describe('PhotoCarousel', () => {
 
 		show(photos);
 		expect(focusHref()).toBe('/photo/g4');
+	});
+
+	it('faces the cards outward in the full style, where the keyboard works on the front one', () => {
+		show(makePhotos(30, 'n'), 'full');
+		const cards = document.querySelectorAll<HTMLElement>('a[data-slot]');
+		expect(cards).toHaveLength(14);
+		expect(cards[0].style.transform).not.toContain('rotateY(90deg)');
+		expect(focusHref()).toBe('/photo/n0');
+		expect(cards[0].querySelector('img')).toHaveAttribute('src', '/api/squares/n0.jpg');
+	});
+
+	it('stands the cards on edge in the flip style', () => {
+		show(makePhotos(30, 'o'));
+		const card = document.querySelector<HTMLElement>('a[data-slot]')!;
+		expect(card.style.transform).toContain('rotateY(90deg)');
+		expect(card.querySelector('img')).toHaveAttribute('src', '/api/thumbs/o0.jpg');
 	});
 
 	it('uses smaller cards on a phone', () => {

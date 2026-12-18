@@ -8,37 +8,49 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { Icon, Pause, Play } from 'svelte-hero-icons';
 	import { photosService } from '$lib/api/services';
-	import type { PhotoMetadata } from '$lib/api/types';
+	import type { PhotoMetadata, UXConfig } from '$lib/api/types';
 	import { spin } from '$lib/attachments/spin';
 	import IconButton from '$lib/components/ui/IconButton.svelte';
 	import { formatDuration } from '$lib/utils';
 	import { createViewport } from '$lib/viewport.svelte';
-	import { approach, slotItem, stepAngle, wrapIndex } from './ring';
+	import { approach, ringRadius, slotItem, stepAngle, wrapIndex } from './ring';
 
 	interface PhotoCarouselProps {
 		photos: PhotoMetadata[];
 		/** Cards link to `{linkTo}/{photo.id}`. */
 		linkTo: string;
+		/**
+		 * `flip`: cards stand on edge around the ring, like pages in a Rolodex, and turn over as
+		 * they pass the front. `full`: cards face outward, so the front one is seen whole.
+		 */
+		cardStyle: UXConfig['carouselStyle'];
 	}
 
-	let { photos, linkTo }: PhotoCarouselProps = $props();
+	let { photos, linkTo, cardStyle }: PhotoCarouselProps = $props();
 
-	// The look, tuned by eye. Cards stand on edge around the ring, like pages in a Rolodex, so
-	// they turn over as they pass the front.
-	const CARD_SIZE = { desktop: 260, phone: 120 };
-	/** Most cards in the ring at once; a longer list passes through them. */
-	const MAX_CARDS = 24;
-	/** Ring radius, as a multiple of the card size. */
-	const RING_SIZE = 1.2;
-	/** Viewing distance, as a multiple of the card size: smaller exaggerates the depth. */
-	const PERSPECTIVE = 11;
+	// The look of each style, tuned by eye. `cards` is the most in the ring at once; a longer list
+	// passes through them. `drift` is photos passing the front per second when left alone.
+	const LOOK = {
+		flip: {
+			desktop: { size: 260, cards: 24 },
+			phone: { size: 120, cards: 24 },
+			drift: 0.4
+		},
+		full: {
+			desktop: { size: 260, cards: 14 },
+			phone: { size: 190, cards: 10 },
+			drift: 0.25
+		}
+	};
+	/** `flip`: ring radius, as a multiple of the card size. */
+	const FLIP_RADIUS = 1.2;
+	/** `full`: pixels between cards. */
+	const FULL_GAP = 16;
 	/** Degrees the ring leans; negative looks down on it. */
 	const TILT = -4;
-	/** Photos passing the front per second when left alone. */
-	const DRIFT = 0.4;
-	/** Which card, in degrees from the front, the keyboard works on. The card right at the front is
-	 * edge-on, so a focus ring there would be invisible. */
-	const FOCUS_ANGLE = 40;
+	/** `flip`: which card, in degrees from the front, the keyboard works on. The card right at the
+	 * front is edge-on, so a focus ring there would be invisible. */
+	const FLIP_FOCUS_ANGLE = 40;
 	/** How fast a flick settles back into the drift, in ms. */
 	const MOMENTUM_TAU = 700;
 	/** How fast an arrow key's step lands, in ms. */
@@ -52,23 +64,32 @@
 
 	const viewport = createViewport();
 
+	let flip = $derived(cardStyle === 'flip');
+	let look = $derived(LOOK[cardStyle][viewport.isPhone ? 'phone' : 'desktop']);
+	let cardSize = $derived(look.size);
 	// No duplicates: a short list gets fewer cards.
-	let slots = $derived(Math.min(MAX_CARDS, photos.length));
-	let cardSize = $derived(viewport.isPhone ? CARD_SIZE.phone : CARD_SIZE.desktop);
-	let radius = $derived(cardSize * RING_SIZE);
-	let perspective = $derived(cardSize * PERSPECTIVE);
+	let slots = $derived(Math.min(look.cards, photos.length));
+	let radius = $derived(flip ? cardSize * FLIP_RADIUS : ringRadius(cardSize, FULL_GAP, slots));
+	/** Viewing distance in pixels: smaller exaggerates the depth. */
+	let perspective = $derived(flip ? cardSize * 11 : 1100);
+
+	const LEAN = Math.sin((TILT * Math.PI) / 180);
+
+	// `full` pushes the ring back by its radius, so the front card is at its real size, and lifts
+	// it so that leaning doesn't move that card off centre. `flip` has its clearest cards at the
+	// sides, level with the ring's middle, so it stays put.
+	let offset = $derived(flip ? { y: 0, z: 0 } : { y: radius * LEAN, z: -radius });
 
 	let height = $derived.by(() => {
-		// The nearest edge reaches furthest from the middle: the lean lowers it, and being closer
-		// enlarges it.
-		const near = radius + cardSize / 2;
-		const drop = near * Math.abs(Math.sin((TILT * Math.PI) / 180));
-		const reach = ((drop + cardSize / 2) * perspective) / (perspective - near);
-		return 2 * reach + cardSize * 0.15;
+		// How far a card reaches from the middle, at a point `z` in front of the ring's centre.
+		const reach = (z: number) =>
+			((Math.abs(z * LEAN - offset.y) + cardSize / 2) * perspective) / (perspective - z - offset.z);
+		const edge = flip ? radius + cardSize / 2 : radius;
+		return 2 * Math.max(reach(edge), reach(-edge)) + cardSize * 0.15;
 	});
 
 	/** Items between the front and the card that takes keyboard focus. */
-	let focusOffset = $derived(Math.round(FOCUS_ANGLE / stepAngle(slots)));
+	let focusOffset = $derived(flip ? Math.round(FLIP_FOCUS_ANGLE / stepAngle(slots)) : 0);
 
 	let paused = $state(false);
 	let keyboardFocus = $state(false);
@@ -90,7 +111,9 @@
 		})
 	);
 
-	let restingSpeed = $derived(paused || keyboardFocus || reducedMotion.current ? 0 : DRIFT);
+	let restingSpeed = $derived(
+		paused || keyboardFocus || reducedMotion.current ? 0 : LOOK[cardStyle].drift
+	);
 
 	// The motion itself is deliberately not reactive: it changes every frame and is written
 	// straight to the ring's transform.
@@ -163,7 +186,7 @@
 	});
 
 	/** Photos per pixel of drag, so that the cards follow the finger. */
-	const perPixel = () => slots / (2 * Math.PI * radius);
+	const perPixel = () => (flip ? slots / (2 * Math.PI * radius) : 1 / (cardSize + FULL_GAP));
 
 	const drag = spin({
 		onStart: () => {
@@ -228,18 +251,24 @@
 			node.removeEventListener('focusout', focusout);
 		};
 	}
+
+	// The 1200px squares only where a card is large and seen whole: 400px thumbs do otherwise.
+	const imageUrl = (id: string) =>
+		flip || viewport.isPhone ? photosService.getPhotoThumbUrl(id) : photosService.getSquareUrl(id);
 </script>
 
-<!-- Both sides of a card show the photo. Turning the second one round keeps it unmirrored. -->
+<!-- Both sides of a card show the photo. Turning the second one round keeps it unmirrored. In
+     `full` that side is only seen across the ring, and is dimmed to stay in the background. -->
 {#snippet face(photo: PhotoMetadata, back: boolean)}
 	<div class="absolute inset-0 backface-hidden {back ? 'rotate-y-180' : ''}">
-		<!-- Thumbs, even on desktop: no card is ever seen whole and face-on. -->
 		<img
-			src={photosService.getPhotoThumbUrl(photo.id)}
+			src={imageUrl(photo.id)}
 			alt={back ? '' : photo.title || photo.fileName}
 			draggable="false"
 			decoding="async"
-			class="h-full w-full rounded-xl bg-gray-200 object-cover dark:bg-gray-800"
+			class="h-full w-full rounded-xl bg-gray-200 object-cover dark:bg-gray-800 {back && !flip
+				? 'brightness-50'
+				: ''}"
 		/>
 		{#if photo.kind === 'video'}
 			<div
@@ -270,7 +299,10 @@
 			style="height: {height}px; perspective: {perspective}px"
 			{@attach drag}
 		>
-			<div class="absolute top-1/2 left-1/2 transform-3d" style="transform: rotateX({TILT}deg)">
+			<div
+				class="absolute top-1/2 left-1/2 transform-3d"
+				style="transform: translateY({offset.y}px) translateZ({offset.z}px) rotateX({TILT}deg)"
+			>
 				<div bind:this={ring} class="transform-3d will-change-transform">
 					{#each cards as { slot, item, photo } (slot)}
 						<a
@@ -280,7 +312,7 @@
 							class="absolute block rounded-xl transform-3d focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
 							style="width: {cardSize}px; height: {cardSize}px; left: {-cardSize /
 								2}px; top: {-cardSize / 2}px; transform: rotateY({slot *
-								stepAngle(slots)}deg) translateZ({radius}px) rotateY(90deg)"
+								stepAngle(slots)}deg) translateZ({radius}px){flip ? ' rotateY(90deg)' : ''}"
 						>
 							{@render face(photo, false)}
 							{@render face(photo, true)}

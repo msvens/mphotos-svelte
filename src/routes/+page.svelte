@@ -42,12 +42,22 @@
 		void photoState.load(app.isUser, app.user.photoStreamAlbumId);
 	});
 
-	// Both lists are already in memory, so flipping the switch never refetches.
-	let photos = $derived(showPhotostream ? photoState.streamPhotos : photoState.photos);
+	let hasStream = $derived(app.isUser && app.user.photoStreamAlbumId !== '');
+	let asVisitor = $derived(hasStream && photoState.viewAsVisitor);
+	/** The owner with their controls, as opposed to a visitor or the owner viewing as one. */
+	let managing = $derived(app.isUser && !asVisitor);
 
-	// Guests only: the owner's album and photostream buttons need the grid.
+	// Everything is already in memory, so flipping a switch never refetches.
+	let photos = $derived.by(() => {
+		// Filtered rather than `streamPhotos`: that comes in the album's own order, while the
+		// server gives visitors the stream in the main list's order.
+		if (asVisitor) return photoState.photos.filter((p) => photoState.streamIds.has(p.id));
+		return showPhotostream ? photoState.streamPhotos : photoState.photos;
+	});
+
+	// Not while managing: the owner's album and photostream buttons need the grid.
 	let showCarousel = $derived(
-		!app.isUser &&
+		!managing &&
 			photos.length >= MIN_CAROUSEL_PHOTOS &&
 			(app.uxConfig.photoGallery === 'carousel' ||
 				(app.uxConfig.photoGallery === 'carousel-mobile' && viewport.isPhone))
@@ -55,7 +65,7 @@
 
 	// Only an owner looking at everything, and only photos outside the stream.
 	const dimPhoto = (photo: PhotoMetadata) =>
-		app.isUser && !showPhotostream && !photoState.streamIds.has(photo.id);
+		managing && !showPhotostream && !photoState.streamIds.has(photo.id);
 
 	// The photostream is itself an album, so the picker is a second way to change membership.
 	// It writes straight through `setPhotoAlbums`, bypassing `setInStream` and leaving
@@ -108,14 +118,17 @@
 	<div class="mx-auto max-w-[1024px]">
 		{#if app.uxConfig.showBio}
 			<Section showDivider>
-				<Bio />
+				<Bio showAccount={managing} />
 			</Section>
 		{/if}
 
-		{#if app.isUser && app.user.photoStreamAlbumId}
+		{#if hasStream}
 			<Section>
-				<div class="flex justify-center">
-					<ToggleSwitch bind:checked={showPhotostream} label="Show Photostream" />
+				<div class="flex flex-wrap justify-center gap-x-8 gap-y-3">
+					{#if managing}
+						<ToggleSwitch bind:checked={showPhotostream} label="Show Photostream" />
+					{/if}
+					<ToggleSwitch bind:checked={photoState.viewAsVisitor} label="View as visitor" />
 				</div>
 			</Section>
 		{/if}
@@ -124,7 +137,7 @@
 			{#if showCarousel}
 				<!-- Undoes <main>'s padding on phones, so the ring runs to the edges of the screen. -->
 				<div class="max-sm:-mx-4">
-					<PhotoCarousel {photos} linkTo="/photo" />
+					<PhotoCarousel {photos} linkTo="/photo" cardStyle={app.uxConfig.carouselStyle} />
 				</div>
 			{:else}
 				<PhotoGrid
@@ -133,7 +146,7 @@
 					spacing={app.uxConfig.photoGridSpacing}
 					linkTo="/photo"
 					{dimPhoto}
-					overlay={app.isUser ? streamOverlay : undefined}
+					overlay={managing ? streamOverlay : undefined}
 				/>
 			{/if}
 		</Section>

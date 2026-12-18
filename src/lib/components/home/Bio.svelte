@@ -3,6 +3,13 @@
 	import Button from '../ui/Button.svelte';
 	import ProfileIcon from '../ui/ProfileIcon.svelte';
 
+	interface BioProps {
+		/** Whether the owner gets the Account button. Visitors never do. */
+		showAccount?: boolean;
+	}
+
+	let { showAccount = true }: BioProps = $props();
+
 	const app = getAppState();
 
 	let imgError = $state(false);
@@ -35,7 +42,7 @@
 			<h2 class="mb-3 text-lg font-semibold">{app.user.name}</h2>
 			<p class="text-sm text-gray-600 dark:text-gray-300">{app.user.bio}</p>
 		</div>
-		{#if app.isUser}
+		{#if app.isUser && showAccount}
 			<div class="flex items-center">
 				<Button variant="outlined" href="/account">Account</Button>
 			</div>
