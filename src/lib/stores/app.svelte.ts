@@ -95,7 +95,10 @@ export class AppState {
 		} catch (e) {
 			console.error('logout failed:', e);
 		} finally {
-			this.user = defaultUser;
+			// Name, bio and picture are public: the landing page shows them to everyone. The rest
+			// is the owner's.
+			const { name, bio, pic } = this.user;
+			this.user = { ...defaultUser, name, bio, pic };
 			this.isUser = false;
 		}
 	}
