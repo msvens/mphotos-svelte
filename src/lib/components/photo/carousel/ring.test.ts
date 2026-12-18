@@ -1,9 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { approach, slotItem, stepAngle, wrapIndex } from './ring';
+import { approach, ringRadius, slotItem, stepAngle, wrapIndex } from './ring';
 
 describe('ring', () => {
 	it('spaces the cards evenly', () => {
 		expect(stepAngle(12)).toBe(30);
+	});
+
+	it('grows the radius with card size and gap', () => {
+		// Four cards make a square: the radius is half a side.
+		expect(ringRadius(100, 0, 4)).toBeCloseTo(50);
+		expect(ringRadius(100, 20, 4)).toBeCloseTo(60);
 	});
 
 	it.each([0, 7, -13, 1000])('fills the ring with consecutive items around %i', (front) => {

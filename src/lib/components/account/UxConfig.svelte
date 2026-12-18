@@ -44,6 +44,11 @@
 		{ value: 'carousel-mobile', label: 'Carousel on mobile only' }
 	];
 
+	const carouselOptions: RadioOption[] = [
+		{ value: 'flip', label: 'Flipping cards' },
+		{ value: 'full', label: 'Full cards' }
+	];
+
 	// Each field is *seeded* from the store and re-seeded whenever it changes: editing a
 	// control overrides the derived value, and saving (which reassigns `app.uxConfig`)
 	// drops the overrides. That's the rune equivalent of the React original's
@@ -65,6 +70,7 @@
 	let photoBackground = $derived(app.uxConfig.photoBackgroundColor);
 	let photoBorders = $derived(app.uxConfig.photoBorders);
 	let photoGallery = $derived(app.uxConfig.photoGallery);
+	let carouselStyle = $derived(app.uxConfig.carouselStyle);
 
 	let albums = $state<Album[]>([]);
 	let saving = $state(false);
@@ -99,7 +105,8 @@
 				denseTopBar,
 				denseBottomBar,
 				photoBorders,
-				photoGallery
+				photoGallery,
+				carouselStyle
 			};
 			await app.updateUXConfig(config);
 			// The photostream album lives on its own endpoint now; only write when it changed.
@@ -157,9 +164,17 @@
 	</div>
 
 	<div>
-		<RadioGroup label="Landing Page Gallery" bind:value={photoGallery} options={galleryOptions} />
+		<div class="flex flex-wrap gap-x-12 gap-y-6">
+			<RadioGroup label="Landing Page Gallery" bind:value={photoGallery} options={galleryOptions} />
+			<RadioGroup
+				label="Carousel Style"
+				bind:value={carouselStyle}
+				options={carouselOptions}
+				disabled={photoGallery === 'grid'}
+			/>
+		</div>
 		<p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-			Shown to visitors. You always see the grid when logged in.
+			Shown to visitors. Use “View as visitor” on the landing page to see it.
 		</p>
 	</div>
 

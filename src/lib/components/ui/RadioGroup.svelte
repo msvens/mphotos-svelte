@@ -13,9 +13,17 @@
 		id?: string;
 		/** Groups the radios in the DOM. Defaults to a per-instance unique name. */
 		name?: string;
+		disabled?: boolean;
 	}
 
-	let { value = $bindable(''), options, label, id, name }: RadioGroupProps = $props();
+	let {
+		value = $bindable(''),
+		options,
+		label,
+		id,
+		name,
+		disabled = false
+	}: RadioGroupProps = $props();
 
 	const uid = $props.id();
 	// `bind:group` groups by the bound variable, but the *browser* groups by `name` —
@@ -24,18 +32,27 @@
 	const labelId = `${uid}-label`;
 </script>
 
-<div {id} role="radiogroup" aria-labelledby={label ? labelId : undefined}>
+<div
+	{id}
+	role="radiogroup"
+	aria-labelledby={label ? labelId : undefined}
+	aria-disabled={disabled || undefined}
+	class={disabled ? 'opacity-50' : ''}
+>
 	{#if label}
 		<div id={labelId} class="mb-2 text-sm text-gray-600 dark:text-gray-400">{label}</div>
 	{/if}
 	<div class="space-y-2">
 		{#each options as option (option.value)}
-			<label class="flex w-fit cursor-pointer items-center gap-2">
+			<label
+				class="flex w-fit items-center gap-2 {disabled ? 'cursor-not-allowed' : 'cursor-pointer'}"
+			>
 				<input
 					type="radio"
 					class="peer sr-only"
 					name={groupName}
 					value={option.value}
+					{disabled}
 					bind:group={value}
 				/>
 				<!-- Dot is an `after:` pseudo: `peer-checked:` is a sibling combinator and

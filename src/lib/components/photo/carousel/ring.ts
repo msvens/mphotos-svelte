@@ -12,6 +12,11 @@ export function stepAngle(slots: number): number {
 	return 360 / slots;
 }
 
+/** Ring radius in pixels at which cards of `size` sit edge to edge, `gap` pixels apart. */
+export function ringRadius(size: number, gap: number, slots: number): number {
+	return (size + gap) / (2 * Math.tan(Math.PI / slots));
+}
+
 /**
  * The item a slot shows while `front` faces the viewer: the one nearest to `front` among those
  * the slot can hold. It therefore changes only when the slot is at the back of the ring.

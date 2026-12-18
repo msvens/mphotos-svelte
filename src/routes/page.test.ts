@@ -124,7 +124,7 @@ describe('home page', () => {
 			expect(carousel() !== null).toBe(expected);
 		});
 
-		it('always gives the owner the grid', async () => {
+		it('gives the owner the grid to manage photos in', async () => {
 			await open('carousel', { owner: true });
 			expect(carousel()).toBeNull();
 		});
@@ -132,6 +132,59 @@ describe('home page', () => {
 		it('falls back to the grid for a handful of photos', async () => {
 			await open('carousel', { photos: list('a', 'b', 'c') });
 			expect(carousel()).toBeNull();
+		});
+	});
+
+	describe('viewing as a visitor', () => {
+		const ids = Array.from({ length: 10 }, (_, i) => `p${i}`);
+		const stream = ids.slice(0, 9);
+
+		beforeEach(() => {
+			vi.mocked(photosService.getPhotos).mockResolvedValue(list(...ids));
+			// The album has its own order; visitors get the main list's.
+			vi.mocked(albumsService.getAlbumPhotos).mockResolvedValue(list(...[...stream].reverse()));
+		});
+
+		it('shows the owner what visitors get, and back again', async () => {
+			const s = state(true, ALBUM, { showBio: true });
+			renderWithApp(Home, { state: s });
+			await vi.waitFor(() => expect(screen.getByAltText('Title p9')).toBeInTheDocument());
+
+			await fireEvent.click(screen.getByLabelText('View as visitor'));
+			expect(tiles()).toEqual(stream.map((id) => `/photo/${id}`));
+			expect(screen.queryByRole('button', { name: /photostream|albums/i })).toBeNull();
+			expect(screen.queryByLabelText('Show Photostream')).toBeNull();
+			expect(screen.queryByRole('link', { name: 'Account' })).toBeNull();
+
+			await fireEvent.click(screen.getByLabelText('View as visitor'));
+			expect(screen.getByAltText('Title p9')).toBeInTheDocument();
+			expect(screen.getByLabelText('Show Photostream')).toBeInTheDocument();
+		});
+
+		it('uses the chosen gallery', async () => {
+			renderWithApp(Home, { state: state(true, ALBUM, { photoGallery: 'carousel' }) });
+			await vi.waitFor(() => expect(tiles()).toHaveLength(10));
+			expect(screen.queryByRole('region', { name: 'Photo carousel' })).toBeNull();
+
+			await fireEvent.click(screen.getByLabelText('View as visitor'));
+			expect(screen.getByRole('region', { name: 'Photo carousel' })).toBeInTheDocument();
+		});
+
+		it('is still on after opening a photo and coming back', async () => {
+			const s = state(true);
+			const first = renderWithApp(Home, { state: s });
+			await vi.waitFor(() => expect(tiles()).toHaveLength(10));
+			await fireEvent.click(screen.getByLabelText('View as visitor'));
+			first.unmount();
+
+			renderWithApp(Home, { state: s, photos: first.photos });
+			expect(screen.getByLabelText('View as visitor')).toBeChecked();
+		});
+
+		it('is not offered to visitors', async () => {
+			renderWithApp(Home, { state: state(false) });
+			await vi.waitFor(() => expect(tiles()).toHaveLength(10));
+			expect(screen.queryByLabelText('View as visitor')).toBeNull();
 		});
 	});
 

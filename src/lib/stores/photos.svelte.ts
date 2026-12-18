@@ -27,6 +27,11 @@ export class PhotoState {
 	streamIds = new SvelteSet<string>();
 	/** Cache-bust tokens for edited photos: the server overwrites files at the same URL. */
 	versions = new SvelteMap<string, number>();
+	/**
+	 * Owner only: show the home page as a visitor gets it. Here rather than on the page so it
+	 * survives opening a photo and coming back; a reload turns it off.
+	 */
+	viewAsVisitor = $state(false);
 	loading = $state(true);
 	error = $state<string | null>(null);
 
