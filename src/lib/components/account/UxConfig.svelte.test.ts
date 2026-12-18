@@ -128,11 +128,12 @@ describe('UxConfig', () => {
 			);
 		});
 
-		it('offers a carousel style only when a carousel is chosen', async () => {
+		it('enables the carousel style only when a carousel is chosen', async () => {
 			renderWithApp(UxConfig, { state: loggedInState() });
-			expect(screen.queryByRole('radiogroup', { name: 'Carousel Style' })).toBeNull();
+			expect(screen.getByLabelText('Full cards')).toBeDisabled();
 
 			await fireEvent.click(screen.getByLabelText('Carousel'));
+			expect(screen.getByLabelText('Full cards')).toBeEnabled();
 			expect(screen.getByLabelText('Flipping cards')).toBeChecked();
 			await fireEvent.click(screen.getByLabelText('Full cards'));
 			await fireEvent.click(saveButton());

@@ -166,9 +166,12 @@
 	<div>
 		<div class="flex flex-wrap gap-x-12 gap-y-6">
 			<RadioGroup label="Landing Page Gallery" bind:value={photoGallery} options={galleryOptions} />
-			{#if photoGallery !== 'grid'}
-				<RadioGroup label="Carousel Style" bind:value={carouselStyle} options={carouselOptions} />
-			{/if}
+			<RadioGroup
+				label="Carousel Style"
+				bind:value={carouselStyle}
+				options={carouselOptions}
+				disabled={photoGallery === 'grid'}
+			/>
 		</div>
 		<p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
 			Shown to visitors. Use “View as visitor” on the landing page to see it.
