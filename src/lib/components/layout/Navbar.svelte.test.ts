@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/svelte';
 import { AppState } from '$lib/stores/app.svelte';
-import { theme } from '$lib/stores/theme.svelte';
+import { theme } from '$lib/stores/theme';
 import { renderWithApp } from '$lib/test-utils';
 import Navbar from './Navbar.svelte';
 
@@ -69,7 +69,7 @@ describe('Navbar', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
 
-		expect(theme.resolved).toBe('dark');
+		expect(theme.current).toBe('dark');
 		expect(
 			await screen.findByRole('button', { name: 'Switch to light theme' })
 		).toBeInTheDocument();

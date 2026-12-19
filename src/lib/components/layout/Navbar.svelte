@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { Icon, Bars3, Sun, Moon } from 'svelte-hero-icons';
 	import { getAppState } from '$lib/stores/app.svelte';
-	import { theme } from '$lib/stores/theme.svelte';
+	import { theme } from '$lib/stores/theme';
 	import { navigation, isActiveRoute } from './nav';
 	import IconButton from '../ui/IconButton.svelte';
 	import Logo from '../ui/Logo.svelte';
@@ -22,7 +22,7 @@
 </script>
 
 <nav
-	class="sticky top-0 z-50 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-dark-bg"
+	class="sticky top-0 z-50 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-surface"
 >
 	<div class="mx-auto max-w-full px-1 {paddingY}">
 		<div class="flex justify-between {navHeight}">
@@ -72,9 +72,9 @@
 
 				<!-- Theme toggle - far right, visible on desktop and mobile; each visitor's own choice -->
 				<IconButton
-					icon={theme.resolved === 'dark' ? Sun : Moon}
+					icon={theme.current === 'dark' ? Sun : Moon}
 					onclick={() => theme.toggle()}
-					title={theme.resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+					title={theme.current === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
 					tooltipPlacement="bottom"
 					size={iconSize}
 					class="bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
@@ -94,7 +94,7 @@
 
 	<!-- Mobile menu -->
 	<div
-		class="fixed right-0 top-[var(--nav-height)] z-50 h-[calc(100dvh-var(--nav-height))] w-56 border-l border-gray-200 bg-white shadow-lg transition-all duration-200 ease-in-out dark:border-gray-700 dark:bg-dark-bg md:hidden {menuOpen
+		class="fixed right-0 top-[var(--nav-height)] z-50 h-[calc(100dvh-var(--nav-height))] w-56 border-l border-gray-200 bg-white shadow-lg transition-all duration-200 ease-in-out dark:border-gray-700 dark:bg-surface md:hidden {menuOpen
 			? 'translate-x-0 opacity-100'
 			: 'pointer-events-none translate-x-4 opacity-0'}"
 	>

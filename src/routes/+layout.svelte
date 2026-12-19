@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { preventFieldZoom } from '@msvens/mellow-ui';
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import { setAppState } from '$lib/stores/app.svelte';
 	import { setToastState } from '$lib/stores/toast.svelte';
 	import { setPhotoState } from '$lib/stores/photos.svelte';
-	import { theme, initTheme } from '$lib/stores/theme.svelte';
+	import { theme } from '$lib/stores/theme';
 	import Navbar from '$lib/components/layout/Navbar.svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
 	import ToastContainer from '$lib/components/ui/toast/ToastContainer.svelte';
@@ -18,13 +19,8 @@
 
 	onMount(() => {
 		app.init();
-		initTheme();
-	});
-
-	// Apply the visitor's resolved theme to <html> (Tailwind class-based dark mode). Reruns on
-	// toggle and on OS changes; the app.html script already set this before first paint.
-	$effect(() => {
-		document.documentElement.classList.toggle('dark', theme.resolved === 'dark');
+		preventFieldZoom();
+		return theme.init();
 	});
 </script>
 
