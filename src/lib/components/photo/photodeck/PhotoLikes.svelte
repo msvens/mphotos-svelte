@@ -31,10 +31,10 @@
 
 <script lang="ts">
 	import { Icon, Heart } from 'svelte-hero-icons';
+	import { IconButton } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import { getAppState } from '$lib/stores/app.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import GuestSignInDialog from '$lib/components/guest/GuestSignInDialog.svelte';
 
 	interface PhotoLikesProps {
@@ -138,24 +138,16 @@
 	}
 </script>
 
-<div class="flex items-center space-x-3">
-	<Tooltip title={likesPhoto ? 'Unlike photo' : 'Like photo'} placement="top">
-		<button
-			type="button"
-			onclick={handleLikeClick}
-			disabled={isLoading}
-			class="cursor-pointer transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
-			aria-label={likesPhoto ? 'Unlike photo' : 'Like photo'}
-		>
-			<Icon
-				src={Heart}
-				solid={likesPhoto}
-				class={likesPhoto
-					? 'h-6 w-6 text-[#b5043c]'
-					: 'h-6 w-6 text-gray-900 hover:text-gray-700 dark:text-white dark:hover:text-gray-200'}
-			/>
-		</button>
-	</Tooltip>
+<div class="flex items-center gap-1">
+	<IconButton
+		title={likesPhoto ? 'Unlike photo' : 'Like photo'}
+		tooltipPlacement="top"
+		onclick={handleLikeClick}
+		disabled={isLoading}
+		class="-ml-2 {likesPhoto ? 'text-[#b5043c]!' : 'text-gray-900 dark:text-white'}"
+	>
+		<Icon src={Heart} solid={likesPhoto} class="h-6 w-6" aria-hidden="true" />
+	</IconButton>
 	<span class="text-sm text-gray-900 dark:text-white">{likesText}</span>
 </div>
 

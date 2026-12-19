@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Icon, BookOpen, ArchiveBox, Folder } from 'svelte-hero-icons';
+	import { BookOpen, ArchiveBox, Folder } from 'svelte-hero-icons';
+	import { IconButton, Toggle } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
 	import { getToastState } from '$lib/stores/toast.svelte';
@@ -9,8 +10,6 @@
 	import PhotoGrid from '$lib/components/photo/PhotoGrid.svelte';
 	import PhotoCarousel from '$lib/components/photo/carousel/PhotoCarousel.svelte';
 	import PhotoAlbumsDialog from '$lib/components/photo/PhotoAlbumsDialog.svelte';
-	import ToggleSwitch from '$lib/components/ui/ToggleSwitch.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import { createViewport } from '$lib/viewport.svelte';
 	import type { PhotoMetadata } from '$lib/api/types';
 
@@ -21,6 +20,8 @@
 
 	/** Fewer photos than this leave the carousel looking empty. */
 	const MIN_CAROUSEL_PHOTOS = 8;
+
+	const OVERLAY_BUTTON = 'text-white hover:bg-white/20! max-sm:h-6 max-sm:w-6';
 
 	/** Owner only. Off shows every photo; on narrows to the photostream album. */
 	let showPhotostream = $state(false);
@@ -91,22 +92,24 @@
      still render the overlay's dark bar for guests. -->
 {#snippet streamOverlay(photo: PhotoMetadata)}
 	{@const inStream = photoState.streamIds.has(photo.id)}
-	<!-- Smaller below `sm`: on a phone the tiles are ~120px and full-size icons hid the photo. -->
-	<div class="flex items-center gap-3 sm:gap-2">
-		<Tooltip title="Select albums" placement="top">
-			<button onclick={() => openAlbums(photo)} aria-label="Select albums" class="cursor-pointer">
-				<Icon src={Folder} class="h-4 w-4 text-white sm:h-6 sm:w-6" />
-			</button>
-		</Tooltip>
-		<Tooltip title={inStream ? 'Remove from photostream' : 'Add to photostream'} placement="top">
-			<button
-				onclick={() => toggleStream(photo)}
-				aria-label={inStream ? 'Remove from photostream' : 'Add to photostream'}
-				class="cursor-pointer"
-			>
-				<Icon src={inStream ? BookOpen : ArchiveBox} class="h-4 w-4 text-white sm:h-6 sm:w-6" />
-			</button>
-		</Tooltip>
+	<!-- Smaller below `sm`: on a phone the tiles are ~120px and full-size buttons hid the photo. -->
+	<div class="flex items-center gap-2 sm:gap-1">
+		<IconButton
+			icon={Folder}
+			size="small"
+			title="Select albums"
+			tooltipPlacement="top"
+			onclick={() => openAlbums(photo)}
+			class={OVERLAY_BUTTON}
+		/>
+		<IconButton
+			icon={inStream ? BookOpen : ArchiveBox}
+			size="small"
+			title={inStream ? 'Remove from photostream' : 'Add to photostream'}
+			tooltipPlacement="top"
+			onclick={() => toggleStream(photo)}
+			class={OVERLAY_BUTTON}
+		/>
 	</div>
 {/snippet}
 
@@ -126,9 +129,9 @@
 			<Section>
 				<div class="flex flex-wrap justify-center gap-x-8 gap-y-3">
 					{#if managing}
-						<ToggleSwitch bind:checked={showPhotostream} label="Show Photostream" />
+						<Toggle bind:checked={showPhotostream} label="Show Photostream" />
 					{/if}
-					<ToggleSwitch bind:checked={photoState.viewAsVisitor} label="View as visitor" />
+					<Toggle bind:checked={photoState.viewAsVisitor} label="View as visitor" />
 				</div>
 			</Section>
 		{/if}

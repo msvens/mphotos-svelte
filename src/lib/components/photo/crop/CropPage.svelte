@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { IconButton, type TooltipPlacement } from '@msvens/mellow-ui';
 	import { goto } from '$app/navigation';
 	import { ArrowUturnLeft, Eye, XMark, ArrowDownTray } from 'svelte-hero-icons';
 	import { photosService } from '$lib/api/services';
@@ -8,8 +9,6 @@
 	import { colorScheme, alpha } from '$lib/colors';
 	import { createViewport } from '$lib/viewport.svelte';
 	import type { PhotoMetadata } from '$lib/api/types';
-	import IconButton from '$lib/components/ui/IconButton.svelte';
-	import type { TooltipPlacement } from '$lib/components/ui/Tooltip.svelte';
 	import CropBox from './CropBox.svelte';
 	import CropIconButton from './CropIconButton.svelte';
 	import { rotateToDataUrl, type RotatedImage } from './rotateImage';

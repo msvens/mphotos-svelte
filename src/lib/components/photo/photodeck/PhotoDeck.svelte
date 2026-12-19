@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { IconButton } from '@msvens/mellow-ui';
 	import { goto } from '$app/navigation';
 	import {
 		ChevronLeft,
@@ -21,7 +22,6 @@
 	import { createViewport } from '$lib/viewport.svelte';
 	import { swipe } from '$lib/attachments/swipe';
 	import type { PhotoMetadata } from '$lib/api/types';
-	import IconButton from '$lib/components/ui/IconButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import PhotoLikes from './PhotoLikes.svelte';
 	import PhotoComments from './PhotoComments.svelte';
@@ -292,8 +292,8 @@
 				onclick={goPrevious}
 				title="Previous photo"
 				tooltipPlacement="right"
-				size="nav"
-				class={controlClass}
+				size="large"
+				class="{controlClass} hover:bg-current/15!"
 			/>
 		</div>
 		<div class="fixed top-1/2 right-4 z-10 -translate-y-1/2">
@@ -302,8 +302,8 @@
 				onclick={goNext}
 				title="Next photo"
 				tooltipPlacement="left"
-				size="nav"
-				class={controlClass}
+				size="large"
+				class="{controlClass} hover:bg-current/15!"
 			/>
 		</div>
 
@@ -313,7 +313,7 @@
 				onclick={toggleFullscreen}
 				title="Exit fullscreen"
 				tooltipPlacement="bottom-left"
-				class={controlClass}
+				class="{controlClass} hover:bg-current/15!"
 			/>
 		</div>
 
@@ -349,7 +349,7 @@
 					onclick={goPrevious}
 					title="Previous photo"
 					tooltipPlacement="right"
-					size="nav"
+					size="large"
 					background={alpha(cs.backgroundColor, 0.5)}
 					class={controlClass}
 				/>
@@ -360,7 +360,7 @@
 					onclick={goNext}
 					title="Next photo"
 					tooltipPlacement="left"
-					size="nav"
+					size="large"
 					background={alpha(cs.backgroundColor, 0.5)}
 					class={controlClass}
 				/>

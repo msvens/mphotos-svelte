@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { Button } from '@msvens/mellow-ui';
 	import type { Snippet } from 'svelte';
-	import Button from './Button.svelte';
 
 	type DialogMaxWidth = 'sm' | 'md' | 'lg' | 'xl';
 

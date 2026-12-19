@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { TextField } from '@msvens/mellow-ui';
 	import type { Camera } from '$lib/api/types';
 	import { camerasService } from '$lib/api/services';
 	import { getToastState } from '$lib/stores/toast.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
 
 	interface CameraImageDialogProps {
 		camera: Camera;
@@ -62,7 +62,7 @@
 	<div class="space-y-4">
 		<p class="text-sm text-gray-600 dark:text-gray-400">Choose Image for this Camera</p>
 
-		<TextField label="Url" bind:value={url} fullWidth />
+		<TextField label="Url" bind:value={url} />
 
 		<div class="relative">
 			<input

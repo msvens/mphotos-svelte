@@ -7,10 +7,10 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { Icon, Pause, Play } from 'svelte-hero-icons';
+	import { IconButton } from '@msvens/mellow-ui';
 	import { photosService } from '$lib/api/services';
 	import type { PhotoMetadata, UXConfig } from '$lib/api/types';
 	import { spin } from '$lib/attachments/spin';
-	import IconButton from '$lib/components/ui/IconButton.svelte';
 	import { formatDuration } from '$lib/utils';
 	import { createViewport } from '$lib/viewport.svelte';
 	import { approach, ringRadius, slotItem, stepAngle, wrapIndex } from './ring';
@@ -327,7 +327,7 @@
 				<IconButton
 					icon={paused ? Play : Pause}
 					onclick={() => (paused = !paused)}
-					ariaLabel={paused ? 'Start rotation' : 'Pause rotation'}
+					title={paused ? 'Start rotation' : 'Pause rotation'}
 				/>
 			</div>
 		{/if}

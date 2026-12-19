@@ -40,20 +40,20 @@ describe('Navbar', () => {
 	});
 
 	it('sizes the desktop nav icons to fill the row', () => {
-		// 'nav' = 48px button, fills the h-12 row so the hover circle stays inside the bar.
+		// 'large' = 48px, fills the h-12 row so the hover circle stays inside the bar.
 		renderWithApp(Navbar, { state: denseState(false) });
 
-		const homeButton = screen.getByRole('button', { name: 'Home' });
-		expect(homeButton.className).toContain('w-12');
-		expect(homeButton.className).toContain('h-12');
+		const homeLink = screen.getAllByRole('link', { name: 'Home' })[0];
+		expect(homeLink.className).toContain('w-12');
+		expect(homeLink.className).toContain('h-12');
 	});
 
 	it('uses the smaller icon size in dense mode', () => {
 		renderWithApp(Navbar, { state: denseState(true) });
 
-		const homeButton = screen.getByRole('button', { name: 'Home' });
-		expect(homeButton.className).toContain('w-10');
-		expect(homeButton.className).toContain('h-10');
+		const homeLink = screen.getAllByRole('link', { name: 'Home' })[0];
+		expect(homeLink.className).toContain('w-10');
+		expect(homeLink.className).toContain('h-10');
 	});
 
 	// The theme singleton defaults to 'light' (no stored choice, matchMedia matches nothing),

@@ -4,12 +4,11 @@
 	instance per open resets the state. `onClose(true)` means the guest is now signed in.
 -->
 <script lang="ts">
+	import { Button, TextField } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import type { Guest } from '$lib/api/types';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 
 	interface GuestSignInDialogProps {
 		onClose: (signedIn?: boolean) => void;
@@ -98,25 +97,19 @@
 				<p class="text-sm text-gray-600 dark:text-gray-400">
 					Enter your email and we'll send you a 6-digit login code.
 				</p>
-				<TextField label="Email" type="email" bind:value={email} fullWidth disabled={codeSent} />
+				<TextField label="Email" type="email" bind:value={email} disabled={codeSent} />
 				{#if codeSent}
 					<p class="text-sm text-gray-600 dark:text-gray-400">{loginMessage}</p>
-					<TextField
-						label="6-digit code"
-						bind:value={code}
-						fullWidth
-						inputmode="numeric"
-						maxlength={6}
-					/>
+					<TextField label="6-digit code" bind:value={code} inputmode="numeric" maxlength={6} />
 				{/if}
 			{:else}
 				<p class="text-sm text-gray-600 dark:text-gray-400">
 					Register to like and comment on photos. We'll email a link to verify your address.
 				</p>
-				<TextField label="Email" type="email" bind:value={email} fullWidth />
-				<TextField label="Nickname" bind:value={name} fullWidth />
-				<TextField label="Full name (optional)" bind:value={fullName} fullWidth />
-				<TextField label="About you (optional)" bind:value={description} fullWidth />
+				<TextField label="Email" type="email" bind:value={email} />
+				<TextField label="Nickname" bind:value={name} />
+				<TextField label="Full name (optional)" bind:value={fullName} />
+				<TextField label="About you (optional)" bind:value={description} />
 			{/if}
 
 			{#if error}

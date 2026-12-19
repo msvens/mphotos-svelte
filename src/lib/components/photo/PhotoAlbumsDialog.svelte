@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { Button, Select, type SelectOption } from '@msvens/mellow-ui';
 	import { photosService, albumsService } from '$lib/api/services';
 	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { PhotoMetadata, Album } from '$lib/api/types';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import MultiSelect, { type MultiSelectOption } from '$lib/components/ui/MultiSelect.svelte';
 
 	interface PhotoAlbumsDialogProps {
 		open: boolean;
@@ -26,7 +25,7 @@
 	// last write is the last selection.
 	let saveChain: Promise<void> = Promise.resolve();
 
-	let albumOptions = $derived<MultiSelectOption[]>(
+	let albumOptions = $derived<SelectOption<string>[]>(
 		albums.map((a) => ({ value: a.id, label: a.name }))
 	);
 
@@ -94,13 +93,13 @@
 
 <Dialog {open} onClose={close} maxWidth="lg" title="Photo Albums">
 	<div class="space-y-2">
-		<MultiSelect
+		<Select
+			multiple
 			label="Albums"
 			options={albumOptions}
 			value={selectedAlbumIds}
-			onChange={onAlbumChange}
+			onchange={onAlbumChange}
 			placeholder="Select albums..."
-			fullWidth
 		/>
 		<p class="text-xs text-gray-600 dark:text-gray-400" aria-live="polite">
 			{pendingSaves > 0 ? 'Saving…' : changed ? 'Saved' : 'Changes are saved as you pick.'}

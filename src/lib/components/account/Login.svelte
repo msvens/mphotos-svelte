@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button, TextField } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { authService, type AuthMethod } from '$lib/api/services';
 	import { API_ENDPOINTS } from '$lib/api/config';
 	import Divider from '$lib/components/ui/Divider.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 
 	const app = getAppState();
 
@@ -97,24 +97,15 @@
 				</div>
 			{/if}
 
-			<div>
-				<label
-					for="login-password"
-					class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-				>
-					Password
-				</label>
-				<input
-					id="login-password"
-					type="password"
-					bind:value={password}
-					oninput={onPasswordInput}
-					onkeypress={(e) => e.key === 'Enter' && handleLogin()}
-					class="w-full rounded-lg border border-gray-200 bg-transparent p-3 text-gray-900 placeholder:text-gray-600 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:text-white dark:placeholder:text-gray-400"
-					placeholder="Enter your password"
-					disabled={submitting}
-				/>
-			</div>
+			<TextField
+				label="Password"
+				type="password"
+				bind:value={password}
+				oninput={onPasswordInput}
+				onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && handleLogin()}
+				placeholder="Enter your password"
+				disabled={submitting}
+			/>
 
 			<Button
 				onclick={handleLogin}

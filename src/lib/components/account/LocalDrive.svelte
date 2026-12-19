@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button } from '@msvens/mellow-ui';
 	import { capabilitiesService, isJob, jobsService, photosService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import { JobState, type JobFailure } from '$lib/api/types';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
 	import { getToastState } from '$lib/stores/toast.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { failureSummary, hasHdrFailure, HDR_HINT, pollJob } from './jobs';
 	import { IMAGE_TYPES, isSupported, md5File, VIDEO_TYPES } from './localScan';

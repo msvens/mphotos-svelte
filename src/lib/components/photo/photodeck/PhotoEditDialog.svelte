@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { Button, Select, TextField, type SelectOption } from '@msvens/mellow-ui';
 	import { photosService, albumsService } from '$lib/api/services';
 	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { PhotoMetadata, Album } from '$lib/api/types';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
-	import MultiSelect, { type MultiSelectOption } from '$lib/components/ui/MultiSelect.svelte';
 
 	interface PhotoEditDialogProps {
 		open: boolean;
@@ -31,7 +29,7 @@
 	let confirmingDiscard = $state(false);
 	let dirty = $derived(photoChanged || albumChanged);
 
-	let albumOptions = $derived<MultiSelectOption[]>(
+	let albumOptions = $derived<SelectOption<string>[]>(
 		albums.map((a) => ({ value: a.id, label: a.name }))
 	);
 
@@ -113,42 +111,33 @@
 			saving = false;
 		}
 	}
-
-	// Matches TextField's input classes, so the textarea sits consistently among the fields.
-	const textareaClass =
-		'w-full resize-none rounded border border-gray-300 bg-transparent px-3 py-2 text-gray-900 placeholder:text-gray-600 hover:border-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:text-white dark:placeholder:text-gray-400 dark:hover:border-white';
-	const labelClass = 'mb-1 block text-xs text-gray-600 dark:text-gray-400';
 </script>
 
 <Dialog {open} onClose={requestClose} maxWidth="lg" title="Edit Photo">
 	<div class="space-y-4">
-		<TextField label="Title" bind:value={title} fullWidth oninput={() => (photoChanged = true)} />
+		<TextField label="Title" bind:value={title} oninput={() => (photoChanged = true)} />
 
 		<TextField
 			label="Keywords"
 			bind:value={keywords}
-			fullWidth
 			placeholder="Comma separated"
 			oninput={() => (photoChanged = true)}
 		/>
 
-		<div>
-			<label class={labelClass} for="edit-description">Description</label>
-			<textarea
-				id="edit-description"
-				bind:value={description}
-				oninput={() => (photoChanged = true)}
-				rows={2}
-				class={textareaClass}></textarea>
-		</div>
+		<TextField
+			label="Description"
+			rows={2}
+			bind:value={description}
+			oninput={() => (photoChanged = true)}
+		/>
 
-		<MultiSelect
+		<Select
+			multiple
 			label="Albums"
 			options={albumOptions}
 			value={selectedAlbumIds}
-			onChange={onAlbumChange}
+			onchange={onAlbumChange}
 			placeholder="Select albums..."
-			fullWidth
 		/>
 	</div>
 

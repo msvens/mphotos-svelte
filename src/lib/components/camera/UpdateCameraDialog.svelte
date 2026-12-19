@@ -1,10 +1,9 @@
 <script lang="ts">
+	import { Select, TextField } from '@msvens/mellow-ui';
 	import type { Camera } from '$lib/api/types';
 	import { camerasService } from '$lib/api/services';
 	import { getToastState } from '$lib/stores/toast.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
-	import Select from '$lib/components/ui/Select.svelte';
 	import { displayName } from './cameraSpec';
 
 	interface UpdateCameraDialogProps {
@@ -92,16 +91,15 @@
 						<Select
 							label={displayName(key)}
 							value={String(formData[key])}
-							onChange={(v) => handleChange(key, v)}
+							onchange={(v: string) => handleChange(key, v)}
 							options={boolOptions}
-							fullWidth
 						/>
 					{:else}
 						<TextField
 							label={displayName(key)}
 							value={String(formData[key] ?? '')}
-							oninput={(e) => handleChange(key, e.currentTarget.value)}
-							fullWidth
+							oninput={(e: Event & { currentTarget: HTMLInputElement }) =>
+								handleChange(key, e.currentTarget.value)}
 						/>
 					{/if}
 				</div>

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button } from '@msvens/mellow-ui';
 	import { photosService } from '$lib/api/services';
 	import { getToastState } from '$lib/stores/toast.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 
 	const toast = getToastState();

@@ -1,15 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import {
+		Button,
+		RadioGroup,
+		Select,
+		TextField,
+		Toggle,
+		type RadioOption,
+		type SelectOption
+	} from '@msvens/mellow-ui';
 	import { albumsService } from '$lib/api/services';
 	import { getAppState, defaultUXConfig } from '$lib/stores/app.svelte';
 	import { getToastState } from '$lib/stores/toast.svelte';
 	import { Colors } from '$lib/colors';
 	import type { Album, UXConfig } from '$lib/api/types';
-	import Button from '$lib/components/ui/Button.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
-	import Select, { type SelectOption } from '$lib/components/ui/Select.svelte';
-	import RadioGroup, { type RadioOption } from '$lib/components/ui/RadioGroup.svelte';
-	import ToggleSwitch from '$lib/components/ui/ToggleSwitch.svelte';
 
 	const app = getAppState();
 	const toast = getToastState();
@@ -17,14 +21,14 @@
 	const MIN_COLS = 1;
 	const MAX_COLS = 12;
 
-	const gridSpacings: SelectOption[] = [
-		{ value: '0', label: 'None' },
-		{ value: '5', label: 'Thin' },
-		{ value: '10', label: 'Normal' },
-		{ value: '15', label: 'Thick' }
+	const gridSpacings: SelectOption<number>[] = [
+		{ value: 0, label: 'None' },
+		{ value: 5, label: 'Thin' },
+		{ value: 10, label: 'Normal' },
+		{ value: 15, label: 'Thick' }
 	];
 
-	const backgrounds: RadioOption[] = [
+	const backgrounds: RadioOption<UXConfig['photoBackgroundColor']>[] = [
 		{ value: Colors.White, label: 'White' },
 		{ value: Colors.Light, label: 'Light' },
 		{ value: Colors.Grey, label: 'Grey' },
@@ -32,19 +36,19 @@
 		{ value: Colors.Black, label: 'Black' }
 	];
 
-	const borderOptions: RadioOption[] = [
+	const borderOptions: RadioOption<UXConfig['photoBorders']>[] = [
 		{ value: 'none', label: 'None' },
 		{ value: 'left-right', label: 'Left-Right' },
 		{ value: 'all', label: 'All' }
 	];
 
-	const galleryOptions: RadioOption[] = [
+	const galleryOptions: RadioOption<UXConfig['photoGallery']>[] = [
 		{ value: 'grid', label: 'Grid' },
 		{ value: 'carousel', label: 'Carousel' },
 		{ value: 'carousel-mobile', label: 'Carousel on mobile only' }
 	];
 
-	const carouselOptions: RadioOption[] = [
+	const carouselOptions: RadioOption<UXConfig['carouselStyle']>[] = [
 		{ value: 'flip', label: 'Flipping cards' },
 		{ value: 'full', label: 'Full cards' }
 	];
@@ -60,7 +64,7 @@
 	// yields `undefined` while the field is empty — which is exactly the intermediate state
 	// the React original couldn't express (`Number(value) || 1` snapped it to 1 per keystroke).
 	let cols: number | undefined = $derived(app.uxConfig.photoGridCols);
-	let gridSpacing = $derived(String(app.uxConfig.photoGridSpacing));
+	let gridSpacing = $derived(app.uxConfig.photoGridSpacing);
 	// The photostream album is a first-class user property (its own endpoint), no longer
 	// part of the UX-config blob — seed it from the user, save it via app.updatePhotostream.
 	let albumId = $derived(app.user.photoStreamAlbumId);
@@ -96,7 +100,7 @@
 		try {
 			const config: UXConfig = {
 				photoGridCols: clampCols(cols),
-				photoGridSpacing: Number(gridSpacing),
+				photoGridSpacing: gridSpacing,
 				// Neither has a control; carry the stored value through untouched.
 				photoItemsLoad: app.uxConfig.photoItemsLoad,
 				windowFullScreen: app.uxConfig.windowFullScreen,
@@ -132,16 +136,9 @@
 		min={MIN_COLS}
 		max={MAX_COLS}
 		step="1"
-		fullWidth
 	/>
 
-	<Select
-		id="gridSpacing"
-		label="Grid Spacing"
-		bind:value={gridSpacing}
-		options={gridSpacings}
-		fullWidth
-	/>
+	<Select id="gridSpacing" label="Grid Spacing" bind:value={gridSpacing} options={gridSpacings} />
 
 	<Select
 		id="photoStreamAlbum"
@@ -149,13 +146,12 @@
 		bind:value={albumId}
 		options={albumOptions}
 		placeholder="Select an album..."
-		fullWidth
 	/>
 
 	<div class="grid grid-cols-3 gap-4 py-4">
-		<ToggleSwitch bind:checked={showBio} label="Show Bio" />
-		<ToggleSwitch bind:checked={denseTopBar} label="Dense Topbar" />
-		<ToggleSwitch bind:checked={denseBottomBar} label="Dense Bottombar" />
+		<Toggle bind:checked={showBio} label="Show Bio" />
+		<Toggle bind:checked={denseTopBar} label="Dense Topbar" />
+		<Toggle bind:checked={denseBottomBar} label="Dense Bottombar" />
 	</div>
 
 	<div class="grid grid-cols-3 gap-8 py-4">

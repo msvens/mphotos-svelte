@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { Button, TextField } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getToastState } from '$lib/stores/toast.svelte';
 	import { userService } from '$lib/api/services';
 	import Divider from '$lib/components/ui/Divider.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 	import ProfileIcon from '$lib/components/ui/ProfileIcon.svelte';
 
 	const app = getAppState();
@@ -31,10 +31,6 @@
 			toast.error('Failed to update profile');
 		}
 	}
-
-	const fieldClass =
-		'w-full rounded-lg border border-gray-200 bg-transparent p-3 text-gray-900 placeholder:text-gray-600 focus:border-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-700 dark:text-white dark:placeholder:text-gray-400';
-	const labelClass = 'mb-2 block text-sm font-medium text-gray-900 dark:text-white';
 </script>
 
 <div class="space-y-8">
@@ -46,26 +42,10 @@
 	<Divider />
 
 	<div class="space-y-6">
-		<div>
-			<label class={labelClass} for="profile-name">Name</label>
-			<input
-				id="profile-name"
-				type="text"
-				bind:value={name}
-				class={fieldClass}
-				placeholder="Your name"
-			/>
-		</div>
+		<TextField label="Name" bind:value={name} placeholder="Your name" />
 
 		<div>
-			<label class={labelClass} for="profile-pic">Profile Picture</label>
-			<input
-				id="profile-pic"
-				type="text"
-				bind:value={pic}
-				class={fieldClass}
-				placeholder="Profile picture URL"
-			/>
+			<TextField label="Profile Picture" bind:value={pic} placeholder="Profile picture URL" />
 
 			{#if picError}
 				<div
@@ -93,15 +73,7 @@
 			</div>
 		</div>
 
-		<div>
-			<label class={labelClass} for="profile-bio">Bio</label>
-			<textarea
-				id="profile-bio"
-				bind:value={bio}
-				rows={4}
-				class={fieldClass}
-				placeholder="Tell us about yourself"></textarea>
-		</div>
+		<TextField label="Bio" rows={4} bind:value={bio} placeholder="Tell us about yourself" />
 
 		<Button onclick={handleSubmit} class="h-12 px-8">UPDATE PROFILE</Button>
 	</div>

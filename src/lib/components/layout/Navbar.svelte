@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { IconButton } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { Icon, Bars3, Sun, Moon } from 'svelte-hero-icons';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { theme } from '$lib/stores/theme';
 	import { navigation, isActiveRoute } from './nav';
-	import IconButton from '../ui/IconButton.svelte';
 	import Logo from '../ui/Logo.svelte';
 
 	const app = getAppState();
@@ -14,8 +14,8 @@
 	// Dense mode: smaller height and icon size
 	let isDense = $derived(app.uxConfig.denseTopBar);
 	let navHeight = $derived(isDense ? 'h-10' : 'h-12'); // 40px vs 48px
-	// 'nav' (48px) fills the h-12 row exactly; 'medium' (40px) fills the dense h-10 row.
-	let iconSize: 'medium' | 'nav' = $derived(isDense ? 'medium' : 'nav');
+	// 'large' (48px) fills the h-12 row exactly; 'medium' (40px) fills the dense h-10 row.
+	let iconSize: 'medium' | 'large' = $derived(isDense ? 'medium' : 'large');
 	let mobileIconSize = $derived(isDense ? 'w-6 h-6' : 'w-8 h-8');
 	let paddingY = $derived(isDense ? 'py-1' : 'py-2');
 	let logoSize = $derived(isDense ? 'w-8 h-8' : 'w-10 h-10');
@@ -44,18 +44,13 @@
 				<div class="hidden md:flex md:space-x-1">
 					{#each navigation as item (item.name)}
 						{@const active = isActiveRoute(page.url.pathname, item.href)}
-						<a href={item.href} class="inline-flex items-center justify-center">
-							<IconButton
-								icon={item.icon}
-								size={iconSize}
-								title={item.name}
-								tooltipPlacement="bottom"
-								class={active
-									? 'text-gray-900 dark:text-white bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800'
-									: 'text-gray-600 dark:text-gray-400 bg-transparent hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800'}
-							/>
-							<span class="sr-only">{item.name}</span>
-						</a>
+						<IconButton
+							href={item.href}
+							icon={item.icon}
+							size={iconSize}
+							title={item.name}
+							aria-current={active ? 'page' : undefined}
+						/>
 					{/each}
 				</div>
 
@@ -64,9 +59,8 @@
 					<IconButton
 						icon={Bars3}
 						onclick={() => (menuOpen = !menuOpen)}
-						ariaLabel="Open menu"
+						title="Open menu"
 						size={iconSize}
-						class="bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
 					/>
 				</div>
 
@@ -77,7 +71,6 @@
 					title={theme.current === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
 					tooltipPlacement="bottom"
 					size={iconSize}
-					class="bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
 				/>
 			</div>
 		</div>

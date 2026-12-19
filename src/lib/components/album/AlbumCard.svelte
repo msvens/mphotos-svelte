@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Icon, Pencil, Trash, Share } from 'svelte-hero-icons';
+	import { Pencil, Trash, Share } from 'svelte-hero-icons';
+	import { IconButton } from '@msvens/mellow-ui';
 	import type { Album } from '$lib/api/types';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
 	interface AlbumCardProps {
 		album: Album;
@@ -48,37 +48,31 @@
 	{#if onEdit || onDelete || onShare}
 		<div class="flex gap-2 px-4 pb-4">
 			{#if onShare}
-				<Tooltip title="Copy share link" placement="top">
-					<button
-						onclick={onShare}
-						aria-label="Copy share link"
-						class="p-2 text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-					>
-						<Icon src={Share} class="h-5 w-5" />
-					</button>
-				</Tooltip>
+				<IconButton
+					icon={Share}
+					size="small"
+					title="Copy share link"
+					tooltipPlacement="top"
+					onclick={onShare}
+				/>
 			{/if}
 			{#if onEdit}
-				<Tooltip title="Edit album" placement="top">
-					<button
-						onclick={onEdit}
-						aria-label="Edit album"
-						class="p-2 text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-					>
-						<Icon src={Pencil} class="h-5 w-5" />
-					</button>
-				</Tooltip>
+				<IconButton
+					icon={Pencil}
+					size="small"
+					title="Edit album"
+					tooltipPlacement="top"
+					onclick={onEdit}
+				/>
 			{/if}
 			{#if onDelete}
-				<Tooltip title="Delete album" placement="top">
-					<button
-						onclick={onDelete}
-						aria-label="Delete album"
-						class="p-2 text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-					>
-						<Icon src={Trash} class="h-5 w-5" />
-					</button>
-				</Tooltip>
+				<IconButton
+					icon={Trash}
+					size="small"
+					title="Delete album"
+					tooltipPlacement="top"
+					onclick={onDelete}
+				/>
 			{/if}
 		</div>
 	{/if}
