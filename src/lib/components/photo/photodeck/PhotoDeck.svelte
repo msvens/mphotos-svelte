@@ -290,7 +290,7 @@
 				title="Previous photo"
 				tooltipPlacement="right"
 				size="large"
-				class="{controlClass} hover:bg-current/15!"
+				class="{controlClass} hover:bg-current/15"
 			/>
 		</div>
 		<div class="fixed top-1/2 right-4 z-10 -translate-y-1/2">
@@ -300,7 +300,7 @@
 				title="Next photo"
 				tooltipPlacement="left"
 				size="large"
-				class="{controlClass} hover:bg-current/15!"
+				class="{controlClass} hover:bg-current/15"
 			/>
 		</div>
 
@@ -310,7 +310,7 @@
 				onclick={toggleFullscreen}
 				title="Exit fullscreen"
 				tooltipPlacement="bottom-left"
-				class="{controlClass} hover:bg-current/15!"
+				class="{controlClass} hover:bg-current/15"
 			/>
 		</div>
 

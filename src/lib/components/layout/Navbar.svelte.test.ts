@@ -44,16 +44,14 @@ describe('Navbar', () => {
 		renderWithApp(Navbar, { state: denseState(false) });
 
 		const homeLink = screen.getAllByRole('link', { name: 'Home' })[0];
-		expect(homeLink.className).toContain('w-12');
-		expect(homeLink.className).toContain('h-12');
+		expect(homeLink.className).toContain('size-12');
 	});
 
 	it('uses the smaller icon size in dense mode', () => {
 		renderWithApp(Navbar, { state: denseState(true) });
 
 		const homeLink = screen.getAllByRole('link', { name: 'Home' })[0];
-		expect(homeLink.className).toContain('w-10');
-		expect(homeLink.className).toContain('h-10');
+		expect(homeLink.className).toContain('size-10');
 	});
 
 	// The theme singleton defaults to 'light' (no stored choice, matchMedia matches nothing),

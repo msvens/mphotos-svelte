@@ -144,7 +144,7 @@
 		tooltipPlacement="top"
 		onclick={handleLikeClick}
 		disabled={isLoading}
-		class="-ml-2 {likesPhoto ? 'text-[#b5043c]!' : 'text-gray-900 dark:text-white'}"
+		class="-ml-2 {likesPhoto ? 'text-[#b5043c]' : 'text-gray-900 dark:text-white'}"
 	>
 		<Icon src={Heart} solid={likesPhoto} class="h-6 w-6" aria-hidden="true" />
 	</IconButton>

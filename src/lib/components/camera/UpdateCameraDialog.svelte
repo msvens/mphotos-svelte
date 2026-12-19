@@ -79,15 +79,14 @@
 						<Select
 							label={displayName(key)}
 							value={String(formData[key])}
-							onchange={(v: string) => handleChange(key, v)}
+							onchange={(v) => handleChange(key, v)}
 							options={boolOptions}
 						/>
 					{:else}
 						<TextField
 							label={displayName(key)}
 							value={String(formData[key] ?? '')}
-							oninput={(e: Event & { currentTarget: HTMLInputElement }) =>
-								handleChange(key, e.currentTarget.value)}
+							oninput={(e) => handleChange(key, e.currentTarget.value)}
 						/>
 					{/if}
 				</div>

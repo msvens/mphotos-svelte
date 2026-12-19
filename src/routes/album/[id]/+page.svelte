@@ -134,7 +134,7 @@
 			title="Move left"
 			tooltipPlacement="top"
 			onclick={() => movePhoto(index, true)}
-			class="text-white hover:bg-white/20!"
+			class="text-white hover:bg-white/20"
 		/>
 		<IconButton
 			icon={ChevronRight}
@@ -142,7 +142,7 @@
 			title="Move right"
 			tooltipPlacement="top"
 			onclick={() => movePhoto(index, false)}
-			class="text-white hover:bg-white/20!"
+			class="text-white hover:bg-white/20"
 		/>
 		<IconButton
 			icon={Photo}
@@ -150,7 +150,7 @@
 			title="Set as album cover"
 			tooltipPlacement="top"
 			onclick={() => setCover(photo)}
-			class="{isCover(photo) ? 'text-blue-400!' : 'text-white'} hover:bg-white/20!"
+			class="{isCover(photo) ? 'text-blue-400' : 'text-white'} hover:bg-white/20"
 		/>
 	</div>
 {/snippet}

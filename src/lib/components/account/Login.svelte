@@ -102,7 +102,7 @@
 				type="password"
 				bind:value={password}
 				oninput={onPasswordInput}
-				onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && handleLogin()}
+				onkeydown={(e) => e.key === 'Enter' && handleLogin()}
 				placeholder="Enter your password"
 				disabled={submitting}
 			/>

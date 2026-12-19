@@ -19,7 +19,7 @@
 	/** Fewer photos than this leave the carousel looking empty. */
 	const MIN_CAROUSEL_PHOTOS = 8;
 
-	const OVERLAY_BUTTON = 'text-white hover:bg-white/20! max-sm:h-6 max-sm:w-6';
+	const OVERLAY_BUTTON = 'text-white hover:bg-white/20 max-sm:size-6';
 
 	/** Owner only. Off shows every photo; on narrows to the photostream album. */
 	let showPhotostream = $state(false);
