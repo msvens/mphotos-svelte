@@ -1,15 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Icon, CheckCircle, Clock, Trash } from 'svelte-hero-icons';
-	import { Button, IconButton, Select, type SelectOption } from '@msvens/mellow-ui';
+	import { Button, Dialog, IconButton, Select, toast, type SelectOption } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { Guest } from '$lib/api/types';
 	import GuestAvatar from '$lib/components/guest/GuestAvatar.svelte';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
-
-	const toast = getToastState();
 
 	const FILTER_OPTIONS: SelectOption<string>[] = [
 		{ value: 'all', label: 'All guests' },
@@ -147,7 +143,7 @@
 
 <Dialog
 	open={!!pendingDelete}
-	onClose={() => !deleting && (pendingDelete = undefined)}
+	onclose={() => !deleting && (pendingDelete = undefined)}
 	title={pendingDelete ? `Delete guest "${pendingDelete.name}"?` : ''}
 >
 	<p class="text-sm text-gray-900 dark:text-white">

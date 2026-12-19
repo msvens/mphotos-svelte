@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Button, Select, TextField, type SelectOption } from '@msvens/mellow-ui';
+	import { Button, Dialog, Select, TextField, toast, type SelectOption } from '@msvens/mellow-ui';
 	import { photosService, albumsService } from '$lib/api/services';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { PhotoMetadata, Album } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 
 	interface PhotoEditDialogProps {
 		open: boolean;
@@ -14,8 +12,6 @@
 	}
 
 	let { open, photo, onClose }: PhotoEditDialogProps = $props();
-
-	const toast = getToastState();
 
 	let albums = $state<Album[]>([]);
 	let title = $state('');
@@ -113,7 +109,7 @@
 	}
 </script>
 
-<Dialog {open} onClose={requestClose} maxWidth="lg" title="Edit Photo">
+<Dialog {open} onclose={requestClose} size="lg" title="Edit Photo">
 	<div class="space-y-4">
 		<TextField label="Title" bind:value={title} oninput={() => (photoChanged = true)} />
 

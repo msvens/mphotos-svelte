@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { Select, TextField } from '@msvens/mellow-ui';
+	import { Button, Dialog, Select, TextField, toast } from '@msvens/mellow-ui';
 	import type { Camera } from '$lib/api/types';
 	import { camerasService } from '$lib/api/services';
-	import { getToastState } from '$lib/stores/toast.svelte';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { displayName } from './cameraSpec';
 
 	interface UpdateCameraDialogProps {
@@ -14,8 +12,6 @@
 	}
 
 	let { camera, open, onClose, onUpdate }: UpdateCameraDialogProps = $props();
-
-	const toast = getToastState();
 
 	const INT_KEYS = new Set(['year', 'effectivePixels', 'totalPixels']);
 	const FLOAT_KEYS = new Set(['cropFactor', 'opticalZoom', 'focusRange', 'macroFocusRange']);
@@ -61,15 +57,7 @@
 	];
 </script>
 
-<Dialog
-	{open}
-	{onClose}
-	onOk={handleSubmit}
-	closeOnOk={false}
-	maxWidth="lg"
-	title="Update Camera"
-	okText={updating ? 'UPDATING...' : 'OK'}
->
+<Dialog {open} onclose={onClose} size="lg" title="Update Camera">
 	<div class="space-y-4">
 		<p class="text-sm text-gray-600 dark:text-gray-400">Update Camera Spec</p>
 
@@ -106,4 +94,9 @@
 			{/each}
 		</div>
 	</div>
+
+	{#snippet actions()}
+		<Button variant="text" onclick={onClose}>CANCEL</Button>
+		<Button variant="text" onclick={handleSubmit}>{updating ? 'UPDATING...' : 'OK'}</Button>
+	{/snippet}
 </Dialog>

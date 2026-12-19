@@ -121,7 +121,7 @@ describe('album listing', () => {
 			await vi.waitFor(() =>
 				expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/album/a1?code=x1`)
 			);
-			expect(toast.toasts[0]).toMatchObject({ severity: 'success', message: 'Link copied' });
+			expect(toast.items[0]).toMatchObject({ severity: 'success', message: 'Link copied' });
 		});
 	});
 });

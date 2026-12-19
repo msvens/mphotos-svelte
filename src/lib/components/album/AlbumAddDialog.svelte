@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { Checkbox, Select, TextField } from '@msvens/mellow-ui';
+	import { Button, Checkbox, Dialog, Select, TextField } from '@msvens/mellow-ui';
 	import { PhotoOrder, type Album } from '$lib/api/types';
 	import { randomCode } from '$lib/utils';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { SORT_OPTIONS } from './albumSort';
 
 	interface AlbumAddDialogProps {
@@ -43,15 +42,8 @@
 	}
 </script>
 
-<Dialog
-	{open}
-	onClose={handleClose}
-	onOk={handleOk}
-	closeOnOk={false}
-	title="Add Album"
-	text="Create album. You can later add photos to it"
-	okText="ADD"
->
+<Dialog {open} onclose={handleClose} title="Add Album">
+	<p class="mb-4 text-fg-muted">Create album. You can later add photos to it</p>
 	<div class="space-y-3">
 		<TextField label="Name" bind:value={name} />
 		<TextField label="Description" rows={2} bind:value={description} />
@@ -61,4 +53,9 @@
 		{/if}
 		<Select label="Sorting" bind:value={orderBy} options={SORT_OPTIONS} />
 	</div>
+
+	{#snippet actions()}
+		<Button variant="text" onclick={handleClose}>CANCEL</Button>
+		<Button variant="text" onclick={handleOk}>ADD</Button>
+	{/snippet}
 </Dialog>

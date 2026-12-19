@@ -1,19 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '@msvens/mellow-ui';
+	import { Button, Dialog, toast } from '@msvens/mellow-ui';
 	import { capabilitiesService, isJob, jobsService, photosService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import { JobState, type JobFailure } from '$lib/api/types';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { failureSummary, hasHdrFailure, HDR_HINT, pollJob } from './jobs';
 	import { IMAGE_TYPES, isSupported, md5File, VIDEO_TYPES } from './localScan';
 
 	const app = getAppState();
 	const photoState = getPhotoState();
-	const toast = getToastState();
 
 	let fileInput = $state<HTMLInputElement>();
 	let folderInput = $state<HTMLInputElement>();
@@ -293,7 +290,7 @@
 
 <Dialog
 	open={phase !== null}
-	onClose={() => phase?.kind === 'done' && (phase = null)}
+	onclose={() => phase?.kind === 'done' && (phase = null)}
 	title="Upload to the service"
 >
 	{#if phase?.kind === 'checking'}

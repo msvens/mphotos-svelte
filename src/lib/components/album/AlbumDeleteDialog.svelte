@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { Button, Dialog } from '@msvens/mellow-ui';
 	import type { Album } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 
 	interface AlbumDeleteDialogProps {
 		open: boolean;
@@ -11,12 +11,11 @@
 	let { open, album, onClose }: AlbumDeleteDialogProps = $props();
 </script>
 
-<Dialog
-	{open}
-	onClose={() => onClose(undefined)}
-	onOk={() => onClose(album)}
-	closeOnOk={false}
-	title="Delete Album"
-	text="Deleting an album will not remove the associated images"
-	okText="DELETE"
-/>
+<Dialog {open} onclose={() => onClose(undefined)} title="Delete Album">
+	<p class="text-fg-muted">Deleting an album will not remove the associated images</p>
+
+	{#snippet actions()}
+		<Button variant="text" onclick={() => onClose(undefined)}>CANCEL</Button>
+		<Button variant="text" onclick={() => onClose(album)}>DELETE</Button>
+	{/snippet}
+</Dialog>

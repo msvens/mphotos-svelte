@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Button, Select, type SelectOption } from '@msvens/mellow-ui';
+	import { Button, Dialog, Select, toast, type SelectOption } from '@msvens/mellow-ui';
 	import { photosService, albumsService } from '$lib/api/services';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { PhotoMetadata, Album } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 
 	interface PhotoAlbumsDialogProps {
 		open: boolean;
@@ -14,8 +12,6 @@
 	}
 
 	let { open, photo, onClose }: PhotoAlbumsDialogProps = $props();
-
-	const toast = getToastState();
 
 	let albums = $state<Album[]>([]);
 	let selectedAlbumIds = $state<string[]>([]);
@@ -91,7 +87,7 @@
 	}
 </script>
 
-<Dialog {open} onClose={close} maxWidth="lg" title="Photo Albums">
+<Dialog {open} onclose={close} size="lg" title="Photo Albums">
 	<div class="space-y-2">
 		<Select
 			multiple

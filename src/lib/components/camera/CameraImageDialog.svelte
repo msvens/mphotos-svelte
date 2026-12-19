@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { TextField } from '@msvens/mellow-ui';
+	import { Button, Dialog, TextField, toast } from '@msvens/mellow-ui';
 	import type { Camera } from '$lib/api/types';
 	import { camerasService } from '$lib/api/services';
-	import { getToastState } from '$lib/stores/toast.svelte';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 
 	interface CameraImageDialogProps {
 		camera: Camera;
@@ -13,8 +11,6 @@
 	}
 
 	let { camera, open, onClose, onUpdate }: CameraImageDialogProps = $props();
-
-	const toast = getToastState();
 
 	let url = $state('');
 	let selectedFile = $state<File | null>(null);
@@ -51,14 +47,7 @@
 	let filesText = $derived(selectedFile ? selectedFile.name : 'selected files');
 </script>
 
-<Dialog
-	{open}
-	{onClose}
-	onOk={handleSubmit}
-	closeOnOk={false}
-	title="Image URL"
-	okText={updating ? 'UPDATING...' : 'OK'}
->
+<Dialog {open} onclose={onClose} title="Image URL">
 	<div class="space-y-4">
 		<p class="text-sm text-gray-600 dark:text-gray-400">Choose Image for this Camera</p>
 
@@ -87,4 +76,9 @@
 			</button>
 		</div>
 	</div>
+
+	{#snippet actions()}
+		<Button variant="text" onclick={onClose}>CANCEL</Button>
+		<Button variant="text" onclick={handleSubmit}>{updating ? 'UPDATING...' : 'OK'}</Button>
+	{/snippet}
 </Dialog>

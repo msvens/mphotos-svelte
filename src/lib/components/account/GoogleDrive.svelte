@@ -1,17 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, TextField } from '@msvens/mellow-ui';
+	import { Button, Dialog, TextField, toast } from '@msvens/mellow-ui';
 	import { capabilitiesService, driveService, jobsService, userService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import { JobState, type DriveCheck, type Job } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { failureSummary, hasEnded, hasHdrFailure, HDR_HINT, pollJob } from './jobs';
 
 	const app = getAppState();
 	const photoState = getPhotoState();
-	const toast = getToastState();
 
 	// The server handles the Google OAuth round trip and returns to `redir` (a relative path).
 	const AUTH_URL = '/api/drive/auth?redir=' + encodeURIComponent('/account');
@@ -215,7 +212,7 @@
 
 <Dialog
 	open={openDownload}
-	onClose={() => !isDownloading && closeDownload()}
+	onclose={() => !isDownloading && closeDownload()}
 	title="Import from Google Drive"
 >
 	{#if started}

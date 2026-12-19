@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/svelte';
 import { photosService, albumsService } from '$lib/api/services';
-import { renderWithApp } from '$lib/test-utils';
+import { clickBesideDialog, renderWithApp } from '$lib/test-utils';
 import { PhotoOrder, type Album, type PhotoMetadata } from '$lib/api/types';
 import PhotoAlbumsDialog from './PhotoAlbumsDialog.svelte';
 
@@ -70,7 +70,7 @@ describe('PhotoAlbumsDialog', () => {
 		const { onClose } = await openList();
 
 		await fireEvent.click(screen.getByRole('option', { name: 'Beta' }));
-		await fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+		await clickBesideDialog();
 
 		await vi.waitFor(() => expect(onClose).toHaveBeenCalledWith(true));
 		expect(photosService.setPhotoAlbums).toHaveBeenCalledWith('p1', ['a2']);
@@ -105,7 +105,7 @@ describe('PhotoAlbumsDialog', () => {
 
 		await vi.waitFor(() => expect(photosService.setPhotoAlbums).toHaveBeenCalledWith('p1', []));
 		expect(await screen.findByText('Saved')).toBeInTheDocument();
-		expect(toast.toasts.some((t) => t.severity === 'error')).toBe(false);
+		expect(toast.items.some((t) => t.severity === 'error')).toBe(false);
 	});
 
 	it('toasts and shows the server state when a save fails', async () => {
@@ -114,7 +114,7 @@ describe('PhotoAlbumsDialog', () => {
 
 		await fireEvent.click(screen.getByRole('option', { name: 'Beta' }));
 
-		await vi.waitFor(() => expect(toast.toasts.some((t) => t.severity === 'error')).toBe(true));
+		await vi.waitFor(() => expect(toast.items.some((t) => t.severity === 'error')).toBe(true));
 		// Reloaded from the server, which still has no albums for the photo.
 		await vi.waitFor(() => expect(combo).toHaveTextContent('Select albums...'));
 	});

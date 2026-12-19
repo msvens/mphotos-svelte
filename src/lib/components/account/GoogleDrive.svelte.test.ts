@@ -131,7 +131,7 @@ describe('GoogleDrive', () => {
 			vi.mocked(driveService.scheduleAddPhotosJob).mockRejectedValue(new Error('boom'));
 			const { toast } = await openImport();
 
-			expect(toast.toasts[0]?.message).toBe('Failed to start import');
+			expect(toast.items[0]?.message).toBe('Failed to start import');
 			expect(screen.queryByRole('button', { name: 'CLOSE' })).not.toBeInTheDocument();
 		});
 
@@ -221,7 +221,7 @@ describe('GoogleDrive', () => {
 				).toBeInTheDocument();
 				expect(screen.getByRole('button', { name: 'CLOSE' })).toBeEnabled();
 				// Stopping on request is not a failure.
-				expect(toast.toasts).toHaveLength(0);
+				expect(toast.items).toHaveLength(0);
 			});
 
 			it('cancels both the image and the video job', async () => {
@@ -247,7 +247,7 @@ describe('GoogleDrive', () => {
 				await fireEvent.click(screen.getByRole('button', { name: 'STOP' }));
 				await vi.advanceTimersByTimeAsync(0);
 
-				expect(toast.toasts[0]?.message).toBe('Failed to stop the import');
+				expect(toast.items[0]?.message).toBe('Failed to stop the import');
 				expect(screen.getByRole('button', { name: 'STOP' })).toBeEnabled();
 			});
 		});
@@ -260,7 +260,7 @@ describe('GoogleDrive', () => {
 			const { toast } = await openImport();
 			await vi.advanceTimersByTimeAsync(500);
 
-			expect(toast.toasts[0]?.message).toBe('Job aborted: disk full');
+			expect(toast.items[0]?.message).toBe('Job aborted: disk full');
 		});
 	});
 });

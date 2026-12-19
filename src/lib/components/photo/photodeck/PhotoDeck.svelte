@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { IconButton } from '@msvens/mellow-ui';
+	import { Button, Dialog, IconButton, toast } from '@msvens/mellow-ui';
 	import { goto } from '$app/navigation';
 	import {
 		ChevronLeft,
@@ -16,13 +16,11 @@
 	import { photosService, userService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import { colorScheme, alpha } from '$lib/colors';
 	import { formatDuration, modelToId } from '$lib/utils';
 	import { createViewport } from '$lib/viewport.svelte';
 	import { swipe } from '$lib/attachments/swipe';
 	import type { PhotoMetadata } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import PhotoLikes from './PhotoLikes.svelte';
 	import PhotoComments from './PhotoComments.svelte';
 	import PhotoEditDialog from './PhotoEditDialog.svelte';
@@ -61,7 +59,6 @@
 
 	const app = getAppState();
 	const photoState = getPhotoState();
-	const toast = getToastState();
 	const viewport = createViewport();
 
 	// The URL is the single source of truth for which photo is showing. Holding an index
@@ -161,7 +158,7 @@
 		// A focused player owns the arrow keys (native seek); don't page the deck under it.
 		if (event.target instanceof HTMLMediaElement) return;
 		// Don't page the deck behind an open modal.
-		if (document.querySelector('[role="dialog"]')) return;
+		if (document.querySelector('dialog[open]')) return;
 		if (event.key === 'ArrowLeft') {
 			event.preventDefault();
 			goPrevious();
@@ -491,15 +488,20 @@
 	{#if editControls}
 		<Dialog
 			open={showDeleteDialog}
-			onClose={() => (showDeleteDialog = false)}
-			onOk={confirmDelete}
+			onclose={() => (showDeleteDialog = false)}
 			title={isVideo ? 'Delete Video?' : 'Delete Photo?'}
-			text={isVideo
-				? 'By removing the video all associated video and image data will be deleted'
-				: 'By removing the photo all associated image data will be deleted'}
-			okText="DELETE"
-			closeText="CANCEL"
-		/>
+		>
+			<p class="text-fg-muted">
+				{isVideo
+					? 'By removing the video all associated video and image data will be deleted'
+					: 'By removing the photo all associated image data will be deleted'}
+			</p>
+
+			{#snippet actions()}
+				<Button variant="text" onclick={() => (showDeleteDialog = false)}>CANCEL</Button>
+				<Button variant="text" onclick={confirmDelete}>DELETE</Button>
+			{/snippet}
+		</Dialog>
 		<PhotoEditDialog
 			open={showEditDialog}
 			photo={currentPhoto}

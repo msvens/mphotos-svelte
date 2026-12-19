@@ -1,13 +1,11 @@
 <script lang="ts">
-	import { Button, TextField } from '@msvens/mellow-ui';
+	import { Button, TextField, toast } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import { userService } from '$lib/api/services';
 	import Divider from '$lib/components/ui/Divider.svelte';
 	import ProfileIcon from '$lib/components/ui/ProfileIcon.svelte';
 
 	const app = getAppState();
-	const toast = getToastState();
 
 	// Seeded once, like `useState(initial)`. The page's loading gate guarantees
 	// `app.user` is populated before this component mounts.

@@ -309,8 +309,8 @@ describe('home page', () => {
 
 			await fireEvent.click(screen.getAllByRole('button', { name: 'Add to photostream' })[0]);
 
-			await vi.waitFor(() => expect(toast.toasts).toHaveLength(1));
-			expect(toast.toasts[0]).toMatchObject({
+			await vi.waitFor(() => expect(toast.items).toHaveLength(1));
+			expect(toast.items[0]).toMatchObject({
 				severity: 'error',
 				message: 'Failed to update photostream'
 			});

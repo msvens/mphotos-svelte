@@ -1,5 +1,10 @@
 // Adds @testing-library/jest-dom matchers (toBeInTheDocument, etc.) to Vitest.
 import '@testing-library/jest-dom/vitest';
+import { afterEach } from 'vitest';
+import { toast } from '@msvens/mellow-ui';
+
+// Shared by all tests in a file.
+afterEach(() => toast.dismiss());
 
 // Nor IntersectionObserver. Nothing ever comes into view here; tests that need it stub their own.
 window.IntersectionObserver = class {

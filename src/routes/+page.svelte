@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { BookOpen, ArchiveBox, Folder } from 'svelte-hero-icons';
-	import { IconButton, Toggle } from '@msvens/mellow-ui';
+	import { IconButton, toast, Toggle } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
 	import Section from '$lib/components/layout/Section.svelte';
 	import Bio from '$lib/components/home/Bio.svelte';
@@ -15,7 +14,6 @@
 
 	const app = getAppState();
 	const photoState = getPhotoState();
-	const toast = getToastState();
 	const viewport = createViewport();
 
 	/** Fewer photos than this leave the carousel looking empty. */

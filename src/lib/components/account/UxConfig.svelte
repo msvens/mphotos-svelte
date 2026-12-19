@@ -5,18 +5,17 @@
 		RadioGroup,
 		Select,
 		TextField,
+		toast,
 		Toggle,
 		type RadioOption,
 		type SelectOption
 	} from '@msvens/mellow-ui';
 	import { albumsService } from '$lib/api/services';
 	import { getAppState, defaultUXConfig } from '$lib/stores/app.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import { Colors } from '$lib/colors';
 	import type { Album, UXConfig } from '$lib/api/types';
 
 	const app = getAppState();
-	const toast = getToastState();
 
 	const MIN_COLS = 1;
 	const MAX_COLS = 12;

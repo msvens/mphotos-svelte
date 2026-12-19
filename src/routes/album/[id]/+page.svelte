@@ -1,18 +1,16 @@
 <script lang="ts">
-	import { IconButton } from '@msvens/mellow-ui';
+	import { IconButton, toast } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { ChevronLeft, ChevronRight, Photo, Share } from 'svelte-hero-icons';
 	import { albumsService, photosService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import { getAppState } from '$lib/stores/app.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { Album, PhotoMetadata } from '$lib/api/types';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
 	import PhotoGrid from '$lib/components/photo/PhotoGrid.svelte';
 	import { copyAlbumLink } from '$lib/components/album/albumShare';
 
 	const app = getAppState();
-	const toast = getToastState();
 
 	let album = $state<Album | null>(null);
 	let photos = $state<PhotoMetadata[]>([]);

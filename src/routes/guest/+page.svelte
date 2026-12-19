@@ -1,19 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '@msvens/mellow-ui';
+	import { Button, Dialog, toast } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import { getAppState } from '$lib/stores/app.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import GuestSignInDialog from '$lib/components/guest/GuestSignInDialog.svelte';
 	import GuestProfileDialog from '$lib/components/guest/GuestProfileDialog.svelte';
 	import GuestAvatar from '$lib/components/guest/GuestAvatar.svelte';
 
 	const app = getAppState();
-	const toast = getToastState();
 
 	// The signup verification email links here as `/guest?code=<token>`.
 	let code = $derived(page.url.searchParams.get('code') ?? '');
@@ -205,7 +202,7 @@
 
 <Dialog
 	open={showDelete}
-	onClose={() => !deleting && (showDelete = false)}
+	onclose={() => !deleting && (showDelete = false)}
 	title="Delete your account?"
 >
 	<p class="text-sm text-gray-900 dark:text-white">

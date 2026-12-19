@@ -4,11 +4,10 @@
 	instance per open resets the state. `onClose(true)` means the guest is now signed in.
 -->
 <script lang="ts">
-	import { Button, TextField } from '@msvens/mellow-ui';
+	import { Button, Dialog, TextField } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import type { Guest } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
 
 	interface GuestSignInDialogProps {
 		onClose: (signedIn?: boolean) => void;
@@ -81,7 +80,7 @@
 </script>
 
 {#if registered}
-	<Dialog open onClose={() => onClose()} title="Check your email" closeText="OK">
+	<Dialog open onclose={() => onClose()} title="Check your email">
 		<div class="space-y-3 text-gray-900 dark:text-gray-100">
 			<p>Thanks for signing up, {registered.name}!</p>
 			<p>
@@ -89,9 +88,13 @@
 				your account and sign in.
 			</p>
 		</div>
+
+		{#snippet actions()}
+			<Button variant="text" onclick={() => onClose()}>OK</Button>
+		{/snippet}
 	</Dialog>
 {:else}
-	<Dialog open onClose={() => onClose()} title={mode === 'login' ? 'Log in' : 'Sign up'}>
+	<Dialog open onclose={() => onClose()} title={mode === 'login' ? 'Log in' : 'Sign up'}>
 		<div class="space-y-4">
 			{#if mode === 'login'}
 				<p class="text-sm text-gray-600 dark:text-gray-400">

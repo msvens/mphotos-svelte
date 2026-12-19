@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/svelte';
 import { photosService, albumsService } from '$lib/api/services';
-import { renderWithApp } from '$lib/test-utils';
+import { cancelDialog, clickBesideDialog, renderWithApp } from '$lib/test-utils';
 import { PhotoOrder, type Album, type PhotoMetadata } from '$lib/api/types';
 import PhotoEditDialog from './PhotoEditDialog.svelte';
 
@@ -106,7 +106,7 @@ describe('PhotoEditDialog', () => {
 
 			await fireEvent.click(save());
 
-			await vi.waitFor(() => expect(toast.toasts[0]?.severity).toBe('success'));
+			await vi.waitFor(() => expect(toast.items[0]?.severity).toBe('success'));
 		});
 	});
 
@@ -155,8 +155,8 @@ describe('PhotoEditDialog', () => {
 			await fireEvent.click(save());
 
 			await vi.waitFor(() => expect(photosService.setPhotoAlbums).toHaveBeenCalledWith('p1', []));
-			expect(toast.toasts.some((t) => t.severity === 'error')).toBe(false);
-			expect(toast.toasts[0]?.severity).toBe('success');
+			expect(toast.items.some((t) => t.severity === 'error')).toBe(false);
+			expect(toast.items[0]?.severity).toBe('success');
 		});
 	});
 
@@ -172,7 +172,7 @@ describe('PhotoEditDialog', () => {
 		it('closes straight away when nothing changed', async () => {
 			const { onClose } = await openDialog();
 
-			await fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+			await clickBesideDialog();
 
 			expect(onClose).toHaveBeenCalledWith();
 		});
@@ -180,7 +180,7 @@ describe('PhotoEditDialog', () => {
 		it('asks before discarding on a backdrop click', async () => {
 			const { onClose } = await dirtyAlbums();
 
-			await fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+			await clickBesideDialog();
 
 			expect(onClose).not.toHaveBeenCalled();
 			expect(screen.getByText('Discard unsaved changes?')).toBeInTheDocument();
@@ -200,7 +200,7 @@ describe('PhotoEditDialog', () => {
 
 		it('discards only when asked to', async () => {
 			const { onClose } = await dirtyAlbums();
-			await fireEvent.keyDown(window, { key: 'Escape' });
+			await cancelDialog();
 
 			await fireEvent.click(screen.getByRole('button', { name: 'DISCARD' }));
 
@@ -227,7 +227,7 @@ describe('PhotoEditDialog', () => {
 
 			await fireEvent.click(save());
 
-			await vi.waitFor(() => expect(toast.toasts.some((t) => t.severity === 'error')).toBe(true));
+			await vi.waitFor(() => expect(toast.items.some((t) => t.severity === 'error')).toBe(true));
 			expect(onClose).not.toHaveBeenCalled();
 		});
 
@@ -239,7 +239,7 @@ describe('PhotoEditDialog', () => {
 			await fireEvent.click(screen.getByRole('option', { name: 'Winter' }));
 			await fireEvent.click(save());
 
-			await vi.waitFor(() => expect(toast.toasts.some((t) => t.severity === 'error')).toBe(true));
+			await vi.waitFor(() => expect(toast.items.some((t) => t.severity === 'error')).toBe(true));
 			expect(photosService.updatePhoto).not.toHaveBeenCalled();
 		});
 	});

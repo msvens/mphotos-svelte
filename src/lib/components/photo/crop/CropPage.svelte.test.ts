@@ -112,7 +112,7 @@ describe('CropPage', () => {
 			);
 			expect(bump).toHaveBeenCalledWith('p1');
 			await vi.waitFor(() => expect(goto).toHaveBeenCalledWith('/photo/p1'));
-			expect(toast.toasts[0]?.severity).toBe('success');
+			expect(toast.items[0]?.severity).toBe('success');
 		});
 
 		it('toasts and stays on failure', async () => {
@@ -121,7 +121,7 @@ describe('CropPage', () => {
 
 			await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-			await vi.waitFor(() => expect(toast.toasts.some((t) => t.severity === 'error')).toBe(true));
+			await vi.waitFor(() => expect(toast.items.some((t) => t.severity === 'error')).toBe(true));
 			expect(goto).not.toHaveBeenCalled();
 		});
 	});

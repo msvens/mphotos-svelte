@@ -137,7 +137,7 @@ describe('Guests', () => {
 			await vi.waitFor(() => expect(screen.queryByText('Anna')).toBeNull());
 			expect(screen.getByText('Bo')).toBeInTheDocument();
 			expect(screen.getByText('1 guest · 0 verified')).toBeInTheDocument();
-			expect(toast.toasts[0]?.severity).toBe('success');
+			expect(toast.items[0]?.severity).toBe('success');
 		});
 
 		it('keeps the row and toasts when the delete fails', async () => {
@@ -149,7 +149,7 @@ describe('Guests', () => {
 			await fireEvent.click(rows[0]);
 			await fireEvent.click(screen.getByRole('button', { name: 'DELETE' }));
 
-			await vi.waitFor(() => expect(toast.toasts[0]?.severity).toBe('error'));
+			await vi.waitFor(() => expect(toast.items[0]?.severity).toBe('error'));
 			expect(screen.getByText('Anna')).toBeInTheDocument();
 			expect(screen.getByText('2 guests · 1 verified')).toBeInTheDocument();
 		});
