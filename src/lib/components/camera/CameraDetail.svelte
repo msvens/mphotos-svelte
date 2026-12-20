@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Photo, Pencil } from 'svelte-hero-icons';
-	import { IconButton } from '@msvens/mellow-ui';
+	import { IconButton, Link } from '@msvens/mellow-ui';
 	import type { Camera } from '$lib/api/types';
 	import { camerasService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
@@ -34,12 +34,7 @@
 	</div>
 
 	<div class="flex justify-center">
-		<a
-			href="/camera/{camera.id}/photos"
-			class="text-gray-900 underline hover:text-gray-700 dark:text-white dark:hover:text-gray-200"
-		>
-			Photos
-		</a>
+		<Link href="/camera/{camera.id}/photos" color="fg" underline="always">Photos</Link>
 	</div>
 
 	{#if app.isUser}

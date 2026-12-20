@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, Dialog, toast } from '@msvens/mellow-ui';
+	import { Button, Dialog, Link, toast } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
@@ -129,7 +129,7 @@
 			{/if}
 		</div>
 		<p class="text-sm text-gray-600 dark:text-gray-400">
-			You can <a class="underline" href="/photo">like and comment on photos</a>.
+			You can <Link href="/photo" color="fg" underline="always">like and comment on photos</Link>.
 		</p>
 
 		<div class="space-y-4 border-t border-gray-200 pt-6 dark:border-gray-700">

@@ -1,8 +1,7 @@
 <script lang="ts">
+	import { Link } from '@msvens/mellow-ui';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
-
-	const link = 'text-blue-600 hover:underline dark:text-blue-400';
 </script>
 
 <PageSpacing />
@@ -13,9 +12,8 @@
 	</div>
 
 	<p class="mb-4 text-base leading-relaxed">
-		Mellowtech Photos is my personal photoblog. It also serves as the homepage for mellowtech (<a
-			href="#mellowtech"
-			class={link}>see below</a
+		Mellowtech Photos is my personal photoblog. It also serves as the homepage for mellowtech (<Link
+			href="#mellowtech">see below</Link
 		>). There are a lot of photo blogs out there - instagram, flickr, photobucket, etc. None,
 		however did what I exactly wanted. Namely to
 	</p>
@@ -28,8 +26,8 @@
 
 	<p class="mb-4 text-base leading-relaxed">
 		You can also find my full resume at
-		<a href="https://resume.msvens.com/" target="_blank" rel="noopener noreferrer" class={link}
-			>resume.msvens.com</a
+		<Link href="https://resume.msvens.com/" target="_blank" rel="noopener noreferrer"
+			>resume.msvens.com</Link
 		>.
 	</p>
 
@@ -41,27 +39,26 @@
 	</p>
 
 	<ul class="mb-6 list-disc space-y-2 pl-6 text-lg">
-		<li><a href="https://github.com/msvens/mphotos" class={link}>mphotos</a> - backend service</li>
+		<li><Link href="https://github.com/msvens/mphotos">mphotos</Link> - backend service</li>
 		<li>
-			<a href="https://github.com/msvens/mphotos-svelte" class={link}>mphotos-svelte</a> - SvelteKit frontend
+			<Link href="https://github.com/msvens/mphotos-svelte">mphotos-svelte</Link> - SvelteKit frontend
 		</li>
 		<li>
-			<a href="https://github.com/msvens/mdrive" class={link}>mdrive</a> - simplified google drive access
+			<Link href="https://github.com/msvens/mdrive">mdrive</Link> - simplified google drive access
 		</li>
 		<li>
-			<a href="https://github.com/msvens/mexif" class={link}>mexif</a> - extract exif information from
-			images
+			<Link href="https://github.com/msvens/mexif">mexif</Link> - extract exif information from images
 		</li>
 	</ul>
 
 	<p class="mb-4 text-base leading-relaxed">The frontend is built using:</p>
 
 	<ul class="mb-6 list-disc space-y-2 pl-6 text-lg">
-		<li><a href="https://kit.svelte.dev" class={link}>SvelteKit</a> with a static adapter</li>
-		<li><a href="https://svelte.dev" class={link}>Svelte 5</a> (runes)</li>
-		<li><a href="https://www.typescriptlang.org" class={link}>TypeScript</a></li>
-		<li><a href="https://tailwindcss.com" class={link}>Tailwind CSS v4</a></li>
-		<li><a href="https://heroicons.com" class={link}>Heroicons</a></li>
+		<li><Link href="https://kit.svelte.dev">SvelteKit</Link> with a static adapter</li>
+		<li><Link href="https://svelte.dev">Svelte 5</Link> (runes)</li>
+		<li><Link href="https://www.typescriptlang.org">TypeScript</Link></li>
+		<li><Link href="https://tailwindcss.com">Tailwind CSS v4</Link></li>
+		<li><Link href="https://heroicons.com">Heroicons</Link></li>
 	</ul>
 
 	<p class="mb-4 text-base leading-relaxed">
@@ -69,14 +66,13 @@
 	</p>
 
 	<ul class="mb-6 list-disc space-y-2 pl-6 text-lg">
-		<li><a href="https://exiftool.org" class={link}>exiftool</a></li>
+		<li><Link href="https://exiftool.org">exiftool</Link></li>
 		<li>
-			<a
-				href="https://libvips.github.io/libvips/API/current/Using-vipsthumbnail.md.html"
-				class={link}>libvips</a
+			<Link href="https://libvips.github.io/libvips/API/current/Using-vipsthumbnail.md.html"
+				>libvips</Link
 			>
 		</li>
-		<li><a href="https://github.com/gorilla/sessions" class={link}>gorilla sessions</a></li>
+		<li><Link href="https://github.com/gorilla/sessions">gorilla sessions</Link></li>
 	</ul>
 
 	<h2 id="mellowtech" class="mt-8 mb-4 text-2xl font-semibold">Mellowtech</h2>
