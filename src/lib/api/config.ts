@@ -27,6 +27,7 @@ export const API_ENDPOINTS = {
 	photoThumb: (id: string) => `/api/thumbs/${id}.jpg`,
 	photoLandscape: (id: string) => `/api/landscapes/${id}.jpg`,
 	photoPortrait: (id: string) => `/api/portraits/${id}.jpg`,
+	photoPortraitSmall: (id: string) => `/api/portraits-small/${id}.jpg`,
 	photoSquare: (id: string) => `/api/squares/${id}.jpg`,
 	photoResize: (id: string) => `/api/resizes/${id}.jpg`,
 

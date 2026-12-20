@@ -20,6 +20,7 @@ describe('API_ENDPOINTS', () => {
 		expect(API_ENDPOINTS.photoThumb('abc123')).toBe('/api/thumbs/abc123.jpg');
 		expect(API_ENDPOINTS.photoLandscape('abc123')).toBe('/api/landscapes/abc123.jpg');
 		expect(API_ENDPOINTS.photoPortrait('abc123')).toBe('/api/portraits/abc123.jpg');
+		expect(API_ENDPOINTS.photoPortraitSmall('abc123')).toBe('/api/portraits-small/abc123.jpg');
 		expect(API_ENDPOINTS.photoSquare('abc123')).toBe('/api/squares/abc123.jpg');
 		expect(API_ENDPOINTS.photoResize('abc123')).toBe('/api/resizes/abc123.jpg');
 	});

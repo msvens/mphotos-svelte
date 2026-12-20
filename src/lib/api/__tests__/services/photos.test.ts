@@ -229,6 +229,7 @@ describe('photosService', () => {
 			expect(photosService.getPhotoUrl('p1')).toBe('/api/images/p1.jpg');
 			expect(photosService.getLandscapeUrl('p1')).toBe('/api/landscapes/p1.jpg');
 			expect(photosService.getPortraitUrl('p1')).toBe('/api/portraits/p1.jpg');
+			expect(photosService.getPortraitSmallUrl('p1')).toBe('/api/portraits-small/p1.jpg');
 			expect(photosService.getSquareUrl('p1')).toBe('/api/squares/p1.jpg');
 		});
 

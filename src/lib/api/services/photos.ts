@@ -41,6 +41,7 @@ export interface PhotosService {
 	getPhotoAlbums(photoId: string): Promise<Album[]>;
 	getLandscapeUrl(id: string): string;
 	getPortraitUrl(id: string): string;
+	getPortraitSmallUrl(id: string): string;
 	getSquareUrl(id: string): string;
 	getPhotoThumbUrl(id: string): string;
 	getPhotoResizeUrl(id: string): string;
@@ -158,6 +159,10 @@ export const photosService: PhotosService = {
 
 	getPortraitUrl(id: string) {
 		return API_ENDPOINTS.photoPortrait(id);
+	},
+
+	getPortraitSmallUrl(id: string) {
+		return API_ENDPOINTS.photoPortraitSmall(id);
 	},
 
 	getSquareUrl(id: string) {

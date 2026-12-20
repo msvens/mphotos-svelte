@@ -13,7 +13,6 @@ export function toPhotoItems(photos: PhotoMetadata[], linkTo: string, linkQuery 
 		id: photo.id,
 		href: `${linkTo}/${photo.id}${linkQuery}`,
 		src: photosService.getPhotoThumbUrl(photo.id),
-		srcLarge: photosService.getSquareUrl(photo.id),
 		alt: photo.title || photo.fileName,
 		// Its presence is what marks a video.
 		duration: photo.kind === 'video' ? (photo.duration ?? 0) : undefined,
