@@ -244,6 +244,18 @@ describe('PhotoDeck', () => {
 
 			expect(goto).not.toHaveBeenCalled();
 		});
+
+		it('does not page behind an open dialog', async () => {
+			renderWithApp(PhotoDeck, {
+				state: appState(),
+				props: { ...base, photoId: 'b', editControls: true }
+			});
+			await fireEvent.click(screen.getByRole('button', { name: 'Delete photo' }));
+
+			await fireEvent.keyDown(window, { key: 'ArrowRight' });
+
+			expect(goto).not.toHaveBeenCalled();
+		});
 	});
 
 	describe('fullscreen', () => {
@@ -357,7 +369,7 @@ describe('PhotoDeck', () => {
 			await vi.waitFor(() =>
 				expect(userService.updateUserPic).toHaveBeenCalledWith('/api/thumbs/a.jpg')
 			);
-			await vi.waitFor(() => expect(toast.toasts[0]?.severity).toBe('success'));
+			await vi.waitFor(() => expect(toast.items[0]?.severity).toBe('success'));
 		});
 
 		it('add to the photostream with a targeted call', async () => {
@@ -372,7 +384,7 @@ describe('PhotoDeck', () => {
 			await vi.waitFor(() =>
 				expect(albumsService.addAlbumPhotos).toHaveBeenCalledWith('stream', ['a'])
 			);
-			await vi.waitFor(() => expect(toast.toasts[0]?.message).toBe('Added to photostream'));
+			await vi.waitFor(() => expect(toast.items[0]?.message).toBe('Added to photostream'));
 		});
 
 		it('read the photostream state from the store, without a request', async () => {
@@ -431,8 +443,8 @@ describe('PhotoDeck', () => {
 
 			await fireEvent.click(screen.getByRole('button', { name: 'Add to photostream' }));
 
-			await vi.waitFor(() => expect(toast.toasts).toHaveLength(1));
-			expect(toast.toasts[0].severity).toBe('error');
+			await vi.waitFor(() => expect(toast.items).toHaveLength(1));
+			expect(toast.items[0].severity).toBe('error');
 		});
 
 		describe('deleting', () => {
@@ -487,7 +499,7 @@ describe('PhotoDeck', () => {
 				await fireEvent.click(screen.getByRole('button', { name: 'Delete photo' }));
 				await fireEvent.click(screen.getByRole('button', { name: 'DELETE' }));
 
-				await vi.waitFor(() => expect(toast.toasts[0]?.severity).toBe('error'));
+				await vi.waitFor(() => expect(toast.items[0]?.severity).toBe('error'));
 				expect(goto).not.toHaveBeenCalled();
 			});
 		});

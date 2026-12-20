@@ -32,6 +32,8 @@ export class PhotoState {
 	 * survives opening a photo and coming back; a reload turns it off.
 	 */
 	viewAsVisitor = $state(false);
+	/** The photo in front of the home page's carousel, so coming back to it resumes there. */
+	carouselPhotoId = $state<string>();
 	loading = $state(true);
 	error = $state<string | null>(null);
 

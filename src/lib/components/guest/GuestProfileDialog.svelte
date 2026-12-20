@@ -4,11 +4,9 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { Button, Dialog, TextField } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import type { Guest } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 
 	interface GuestProfileDialogProps {
 		guest: Guest;
@@ -37,12 +35,12 @@
 	}
 </script>
 
-<Dialog open onClose={() => onClose()} title="Update profile">
+<Dialog open onclose={() => onClose()} title="Update profile">
 	<div class="space-y-4">
-		<TextField label="Email" value={guest.email} fullWidth disabled />
-		<TextField label="Nickname" bind:value={name} fullWidth />
-		<TextField label="Full name (optional)" bind:value={fullName} fullWidth />
-		<TextField label="About you (optional)" bind:value={description} fullWidth />
+		<TextField label="Email" value={guest.email} disabled />
+		<TextField label="Nickname" bind:value={name} />
+		<TextField label="Full name (optional)" bind:value={fullName} />
+		<TextField label="About you (optional)" bind:value={description} />
 		{#if error}
 			<p class="text-sm text-red-500">{error}</p>
 		{/if}

@@ -213,8 +213,8 @@ describe('LocalDrive', () => {
 
 		await pickFiles(container, [jpeg('a.jpg')]);
 
-		await vi.waitFor(() => expect(toast.toasts[0]?.severity).toBe('error'));
-		expect(toast.toasts[0].message).toBe('Failed to check which files are new');
+		await vi.waitFor(() => expect(toast.items[0]?.severity).toBe('error'));
+		expect(toast.items[0].message).toBe('Failed to check which files are new');
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 		expect(photosService.uploadLocalPhoto).not.toHaveBeenCalled();
 	});

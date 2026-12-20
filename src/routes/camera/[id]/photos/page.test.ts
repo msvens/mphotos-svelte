@@ -20,6 +20,7 @@ vi.mock('$lib/api/services', () => ({
 	photosService: {
 		getPhotos: vi.fn(),
 		getPhotosByCameraModel: vi.fn(),
+		getSquareUrl: (id: string) => `/square/${id}`,
 		getPhotoThumbUrl: (id: string) => `/thumb/${id}`
 	},
 	camerasService: { getCameras: vi.fn() }

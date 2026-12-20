@@ -1,9 +1,8 @@
 <script lang="ts">
+	import { Button, toast } from '@msvens/mellow-ui';
 	import { albumsService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { Album } from '$lib/api/types';
-	import Button from '$lib/components/ui/Button.svelte';
 	import AlbumCard from './AlbumCard.svelte';
 	import AlbumAddDialog from './AlbumAddDialog.svelte';
 	import AlbumEditDialog from './AlbumEditDialog.svelte';
@@ -19,7 +18,6 @@
 	let { albums, onChanged }: AlbumGridProps = $props();
 
 	const app = getAppState();
-	const toast = getToastState();
 
 	let showAdd = $state(false);
 	let showEdit = $state(false);

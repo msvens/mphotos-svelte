@@ -54,8 +54,8 @@ describe('Profile', () => {
 		await vi.waitFor(() => expect(userService.updateUser).toHaveBeenCalled());
 
 		expect(userService.updateUser).toHaveBeenCalledWith('New Name', 'New bio', '/me.jpg');
-		await vi.waitFor(() => expect(toast.toasts).toHaveLength(1));
-		expect(toast.toasts[0]).toMatchObject({
+		await vi.waitFor(() => expect(toast.items).toHaveLength(1));
+		expect(toast.items[0]).toMatchObject({
 			severity: 'success',
 			message: 'Profile updated successfully'
 		});
@@ -76,8 +76,8 @@ describe('Profile', () => {
 
 		screen.getByRole('button', { name: 'UPDATE PROFILE' }).click();
 
-		await vi.waitFor(() => expect(toast.toasts).toHaveLength(1));
-		expect(toast.toasts[0]).toMatchObject({
+		await vi.waitFor(() => expect(toast.items).toHaveLength(1));
+		expect(toast.items[0]).toMatchObject({
 			severity: 'error',
 			message: 'Failed to update profile'
 		});

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@msvens/mellow-ui':
+        specifier: github:msvens/mellow-ui#v0.2.1
+        version: https://codeload.github.com/msvens/mellow-ui/tar.gz/b187bbb5f15b0267b2d069becc5920c9ad730391(svelte-hero-icons@5.2.0(svelte@5.56.4(@typescript-eslint/types@8.63.0)))(svelte@5.56.4(@typescript-eslint/types@8.63.0))
       hash-wasm:
         specifier: ^4.12.0
         version: 4.12.0
@@ -252,6 +255,14 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@msvens/mellow-ui@https://codeload.github.com/msvens/mellow-ui/tar.gz/b187bbb5f15b0267b2d069becc5920c9ad730391':
+    resolution: {gitHosted: true, integrity: sha512-annZ5UVATtffl/62oO61Si5FwzOachwFH2olNFCWBlCKrR+oHLqmxsVzH5ZkzDkTDmBozTaaJ1Aey6BQPhQWEg==, tarball: https://codeload.github.com/msvens/mellow-ui/tar.gz/b187bbb5f15b0267b2d069becc5920c9ad730391}
+    version: 0.2.1
+    engines: {node: '>=24'}
+    peerDependencies:
+      svelte: ^5.56.0
+      svelte-hero-icons: ^5.2.0
 
   '@napi-rs/wasm-runtime@1.1.6':
     resolution: {integrity: sha512-ZLv/JdUfkvOy9eCnnBaGfiO+XimbjebAeO+MRQqD/B+FR1tnRN0tpKSJHRbE8sFfS6aqsXZ67TQjfwfsxULVbg==}
@@ -1783,6 +1794,11 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@msvens/mellow-ui@https://codeload.github.com/msvens/mellow-ui/tar.gz/b187bbb5f15b0267b2d069becc5920c9ad730391(svelte-hero-icons@5.2.0(svelte@5.56.4(@typescript-eslint/types@8.63.0)))(svelte@5.56.4(@typescript-eslint/types@8.63.0))':
+    dependencies:
+      svelte: 5.56.4(@typescript-eslint/types@8.63.0)
+      svelte-hero-icons: 5.2.0(svelte@5.56.4(@typescript-eslint/types@8.63.0))
 
   '@napi-rs/wasm-runtime@1.1.6(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
     dependencies:

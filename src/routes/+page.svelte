@@ -1,26 +1,24 @@
 <script lang="ts">
-	import { Icon, BookOpen, ArchiveBox, Folder } from 'svelte-hero-icons';
+	import { BookOpen, ArchiveBox, Folder } from 'svelte-hero-icons';
+	import { IconButton, PhotoCarousel, PhotoGrid, toast, Toggle } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
 	import Section from '$lib/components/layout/Section.svelte';
 	import Bio from '$lib/components/home/Bio.svelte';
-	import PhotoGrid from '$lib/components/photo/PhotoGrid.svelte';
-	import PhotoCarousel from '$lib/components/photo/carousel/PhotoCarousel.svelte';
+	import { toPhotoItems, type PhotoItem } from '$lib/components/photo/photoItems';
 	import PhotoAlbumsDialog from '$lib/components/photo/PhotoAlbumsDialog.svelte';
-	import ToggleSwitch from '$lib/components/ui/ToggleSwitch.svelte';
-	import Tooltip from '$lib/components/ui/Tooltip.svelte';
 	import { createViewport } from '$lib/viewport.svelte';
 	import type { PhotoMetadata } from '$lib/api/types';
 
 	const app = getAppState();
 	const photoState = getPhotoState();
-	const toast = getToastState();
 	const viewport = createViewport();
 
 	/** Fewer photos than this leave the carousel looking empty. */
 	const MIN_CAROUSEL_PHOTOS = 8;
+
+	const OVERLAY_BUTTON = 'text-white hover:bg-white/20 max-sm:size-6';
 
 	/** Owner only. Off shows every photo; on narrows to the photostream album. */
 	let showPhotostream = $state(false);
@@ -55,6 +53,8 @@
 		return showPhotostream ? photoState.streamPhotos : photoState.photos;
 	});
 
+	let items = $derived(toPhotoItems(photos, '/photo'));
+
 	// Not while managing: the owner's album and photostream buttons need the grid.
 	let showCarousel = $derived(
 		!managing &&
@@ -64,8 +64,8 @@
 	);
 
 	// Only an owner looking at everything, and only photos outside the stream.
-	const dimPhoto = (photo: PhotoMetadata) =>
-		managing && !showPhotostream && !photoState.streamIds.has(photo.id);
+	const isDimmed = ({ id }: PhotoItem) =>
+		managing && !showPhotostream && !photoState.streamIds.has(id);
 
 	// The photostream is itself an album, so the picker is a second way to change membership.
 	// It writes straight through `setPhotoAlbums`, bypassing `setInStream` and leaving
@@ -89,24 +89,26 @@
 
 <!-- Declared out here rather than inline: an `{#if app.isUser}` inside the snippet would
      still render the overlay's dark bar for guests. -->
-{#snippet streamOverlay(photo: PhotoMetadata)}
+{#snippet streamOverlay({ photo }: PhotoItem)}
 	{@const inStream = photoState.streamIds.has(photo.id)}
-	<!-- Smaller below `sm`: on a phone the tiles are ~120px and full-size icons hid the photo. -->
-	<div class="flex items-center gap-3 sm:gap-2">
-		<Tooltip title="Select albums" placement="top">
-			<button onclick={() => openAlbums(photo)} aria-label="Select albums" class="cursor-pointer">
-				<Icon src={Folder} class="h-4 w-4 text-white sm:h-6 sm:w-6" />
-			</button>
-		</Tooltip>
-		<Tooltip title={inStream ? 'Remove from photostream' : 'Add to photostream'} placement="top">
-			<button
-				onclick={() => toggleStream(photo)}
-				aria-label={inStream ? 'Remove from photostream' : 'Add to photostream'}
-				class="cursor-pointer"
-			>
-				<Icon src={inStream ? BookOpen : ArchiveBox} class="h-4 w-4 text-white sm:h-6 sm:w-6" />
-			</button>
-		</Tooltip>
+	<!-- Smaller below `sm`: on a phone the tiles are ~120px and full-size buttons hid the photo. -->
+	<div class="flex items-center gap-2 sm:gap-1">
+		<IconButton
+			icon={Folder}
+			size="small"
+			title="Select albums"
+			tooltipPlacement="top"
+			onclick={() => openAlbums(photo)}
+			class={OVERLAY_BUTTON}
+		/>
+		<IconButton
+			icon={inStream ? BookOpen : ArchiveBox}
+			size="small"
+			title={inStream ? 'Remove from photostream' : 'Add to photostream'}
+			tooltipPlacement="top"
+			onclick={() => toggleStream(photo)}
+			class={OVERLAY_BUTTON}
+		/>
 	</div>
 {/snippet}
 
@@ -126,9 +128,9 @@
 			<Section>
 				<div class="flex flex-wrap justify-center gap-x-8 gap-y-3">
 					{#if managing}
-						<ToggleSwitch bind:checked={showPhotostream} label="Show Photostream" />
+						<Toggle bind:checked={showPhotostream} label="Show Photostream" />
 					{/if}
-					<ToggleSwitch bind:checked={photoState.viewAsVisitor} label="View as visitor" />
+					<Toggle bind:checked={photoState.viewAsVisitor} label="View as visitor" />
 				</div>
 			</Section>
 		{/if}
@@ -137,15 +139,25 @@
 			{#if showCarousel}
 				<!-- Undoes <main>'s padding on phones, so the ring runs to the edges of the screen. -->
 				<div class="max-sm:-mx-4">
-					<PhotoCarousel {photos} linkTo="/photo" cardStyle={app.uxConfig.carouselStyle} />
+					<PhotoCarousel
+						photos={items}
+						variant={app.uxConfig.carouselStyle}
+						empty="No photos available"
+						labels={{
+							name: 'Photo carousel',
+							start: 'Start rotation',
+							pause: 'Pause rotation'
+						}}
+						bind:current={photoState.carouselPhotoId}
+					/>
 				</div>
 			{:else}
 				<PhotoGrid
-					{photos}
+					photos={items}
+					empty="No photos available"
 					columns={app.uxConfig.photoGridCols}
-					spacing={app.uxConfig.photoGridSpacing}
-					linkTo="/photo"
-					{dimPhoto}
+					gap={app.uxConfig.photoGridSpacing}
+					{isDimmed}
 					overlay={managing ? streamOverlay : undefined}
 				/>
 			{/if}

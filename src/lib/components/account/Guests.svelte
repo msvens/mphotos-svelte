@@ -1,19 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Icon, CheckCircle, Clock, Trash } from 'svelte-hero-icons';
+	import { Button, Dialog, IconButton, Select, toast, type SelectOption } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
-	import { getToastState } from '$lib/stores/toast.svelte';
 	import type { Guest } from '$lib/api/types';
 	import GuestAvatar from '$lib/components/guest/GuestAvatar.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import IconButton from '$lib/components/ui/IconButton.svelte';
-	import Select, { type SelectOption } from '$lib/components/ui/Select.svelte';
 
-	const toast = getToastState();
-
-	const FILTER_OPTIONS: SelectOption[] = [
+	const FILTER_OPTIONS: SelectOption<string>[] = [
 		{ value: 'all', label: 'All guests' },
 		{ value: 'verified', label: 'Verified' },
 		{ value: 'pending', label: 'Pending' }
@@ -92,7 +86,7 @@
 					? ` · showing ${shown.length}`
 					: ''}
 			</p>
-			<Select bind:value={filter} options={FILTER_OPTIONS} />
+			<Select bind:value={filter} options={FILTER_OPTIONS} aria-label="Show" class="w-fit" />
 		</div>
 
 		{#if shown.length === 0}
@@ -149,7 +143,7 @@
 
 <Dialog
 	open={!!pendingDelete}
-	onClose={() => !deleting && (pendingDelete = undefined)}
+	onclose={() => !deleting && (pendingDelete = undefined)}
 	title={pendingDelete ? `Delete guest "${pendingDelete.name}"?` : ''}
 >
 	<p class="text-sm text-gray-900 dark:text-white">

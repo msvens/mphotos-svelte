@@ -146,7 +146,7 @@ export interface Config {
 }
 
 // User-facing UI configuration returned by /api/user/config. Theme is no longer part of this —
-// it's a per-visitor browser preference (see lib/stores/theme.svelte.ts).
+// it's a per-visitor browser preference (see lib/stores/theme.ts).
 export interface UXConfig {
 	photoGridCols: number;
 	photoItemsLoad: number; // DEPRECATED: No longer used, kept for backwards compatibility with old configs

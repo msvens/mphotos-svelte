@@ -80,7 +80,7 @@ describe('Maintenance', () => {
 
 		await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 		expect(photosService.deletePhotos).toHaveBeenCalledWith(true);
-		expect(toast.toasts[0]).toMatchObject({
+		expect(toast.items[0]).toMatchObject({
 			severity: 'success',
 			message: 'Successfully deleted 3 photos'
 		});
@@ -94,8 +94,8 @@ describe('Maintenance', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'DELETE ALL' }));
 
-		await vi.waitFor(() => expect(toast.toasts).toHaveLength(1));
-		expect(toast.toasts[0]).toMatchObject({
+		await vi.waitFor(() => expect(toast.items).toHaveLength(1));
+		expect(toast.items[0]).toMatchObject({
 			severity: 'error',
 			message: 'Failed to delete photos'
 		});

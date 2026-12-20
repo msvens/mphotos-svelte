@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Photo, Pencil } from 'svelte-hero-icons';
+	import { IconButton } from '@msvens/mellow-ui';
 	import type { Camera } from '$lib/api/types';
 	import { camerasService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { createViewport } from '$lib/viewport.svelte';
-	import IconButton from '$lib/components/ui/IconButton.svelte';
 	import { buildSpecs } from './cameraSpec';
 	import UpdateCameraDialog from './UpdateCameraDialog.svelte';
 	import CameraImageDialog from './CameraImageDialog.svelte';

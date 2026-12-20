@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { Button } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
-	import Button from '../ui/Button.svelte';
 	import ProfileIcon from '../ui/ProfileIcon.svelte';
 
 	interface BioProps {

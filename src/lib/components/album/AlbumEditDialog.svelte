@@ -1,11 +1,8 @@
 <script lang="ts">
+	import { Button, Checkbox, Dialog, Select, TextField } from '@msvens/mellow-ui';
 	import { PhotoOrder, type Album } from '$lib/api/types';
 	import { randomCode } from '$lib/utils';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
-	import Select from '$lib/components/ui/Select.svelte';
-	import Checkbox from '$lib/components/ui/Checkbox.svelte';
-	import { SORT_OPTIONS, TEXTAREA_CLASS } from './albumSort';
+	import { SORT_OPTIONS } from './albumSort';
 
 	interface AlbumEditDialogProps {
 		open: boolean;
@@ -38,34 +35,20 @@
 	}
 </script>
 
-<Dialog
-	{open}
-	onClose={() => onClose(undefined)}
-	onOk={handleOk}
-	closeOnOk={false}
-	title="Edit Album"
-	text="Change album name or description"
-	okText="OK"
->
+<Dialog {open} onclose={() => onClose(undefined)} title="Edit Album">
+	<p class="mb-4 text-fg-muted">Change album name or description</p>
 	<div class="space-y-3">
-		<TextField label="Name" bind:value={name} fullWidth />
-		<div>
-			<label for="album-edit-desc" class="mb-1 block text-xs text-gray-600 dark:text-gray-400">
-				Description
-			</label>
-			<textarea id="album-edit-desc" bind:value={description} rows="2" class={TEXTAREA_CLASS}
-			></textarea>
-		</div>
+		<TextField label="Name" bind:value={name} />
+		<TextField label="Description" rows={2} bind:value={description} />
 		<Checkbox bind:checked={hidden} label="Hidden — share by link only" onchange={onHiddenToggle} />
 		{#if hidden}
-			<TextField label="Share code" bind:value={code} fullWidth />
+			<TextField label="Share code" bind:value={code} />
 		{/if}
-		<Select
-			label="Sorting"
-			value={String(orderBy)}
-			onChange={(v) => (orderBy = Number(v) as PhotoOrder)}
-			options={SORT_OPTIONS}
-			fullWidth
-		/>
+		<Select label="Sorting" bind:value={orderBy} options={SORT_OPTIONS} />
 	</div>
+
+	{#snippet actions()}
+		<Button variant="text" onclick={() => onClose(undefined)}>CANCEL</Button>
+		<Button variant="text" onclick={handleOk}>OK</Button>
+	{/snippet}
 </Dialog>

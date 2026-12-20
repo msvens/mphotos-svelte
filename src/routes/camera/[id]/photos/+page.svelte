@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { PhotoGrid } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { camerasService, photosService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import type { Camera, PhotoMetadata } from '$lib/api/types';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
-	import PhotoGrid from '$lib/components/photo/PhotoGrid.svelte';
+	import { toPhotoItems } from '$lib/components/photo/photoItems';
 
 	const app = getAppState();
 
@@ -59,10 +60,10 @@
 			<div class="py-12 text-center text-gray-400">No photos found for this camera</div>
 		{:else}
 			<PhotoGrid
-				{photos}
+				photos={toPhotoItems(photos, `/camera/${page.params.id}/photos`)}
+				empty="No photos available"
 				columns={app.uxConfig.photoGridCols}
-				spacing={app.uxConfig.photoGridSpacing}
-				linkTo={`/camera/${page.params.id}/photos`}
+				gap={app.uxConfig.photoGridSpacing}
 			/>
 		{/if}
 	</div>

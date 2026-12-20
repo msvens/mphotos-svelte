@@ -1,11 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button, Dialog, toast } from '@msvens/mellow-ui';
 	import { photosService } from '$lib/api/services';
-	import { getToastState } from '$lib/stores/toast.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
-
-	const toast = getToastState();
 
 	let photoCount = $state(0);
 	let openDeleteDialog = $state(false);
@@ -58,7 +54,7 @@
 
 	<Dialog
 		open={openDeleteDialog}
-		onClose={() => !deleting && (openDeleteDialog = false)}
+		onclose={() => !deleting && (openDeleteDialog = false)}
 		title="Delete All Photos?"
 	>
 		<p class="text-sm text-gray-900 dark:text-white">

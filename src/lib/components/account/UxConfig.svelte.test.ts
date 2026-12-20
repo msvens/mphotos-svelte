@@ -166,8 +166,8 @@ describe('UxConfig', () => {
 
 			await fireEvent.click(saveButton());
 
-			await vi.waitFor(() => expect(toast.toasts).toHaveLength(1));
-			expect(toast.toasts[0]).toMatchObject({
+			await vi.waitFor(() => expect(toast.items).toHaveLength(1));
+			expect(toast.items[0]).toMatchObject({
 				severity: 'success',
 				message: 'Configuration saved successfully'
 			});
@@ -179,8 +179,8 @@ describe('UxConfig', () => {
 
 			await fireEvent.click(saveButton());
 
-			await vi.waitFor(() => expect(toast.toasts).toHaveLength(1));
-			expect(toast.toasts[0]).toMatchObject({
+			await vi.waitFor(() => expect(toast.items).toHaveLength(1));
+			expect(toast.items[0]).toMatchObject({
 				severity: 'error',
 				message: 'Failed to save configuration'
 			});

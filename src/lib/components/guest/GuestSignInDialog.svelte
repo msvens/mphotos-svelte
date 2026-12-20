@@ -4,12 +4,10 @@
 	instance per open resets the state. `onClose(true)` means the guest is now signed in.
 -->
 <script lang="ts">
+	import { Button, Dialog, TextField } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import type { Guest } from '$lib/api/types';
-	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import TextField from '$lib/components/ui/TextField.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 
 	interface GuestSignInDialogProps {
 		onClose: (signedIn?: boolean) => void;
@@ -82,7 +80,7 @@
 </script>
 
 {#if registered}
-	<Dialog open onClose={() => onClose()} title="Check your email" closeText="OK">
+	<Dialog open onclose={() => onClose()} title="Check your email">
 		<div class="space-y-3 text-gray-900 dark:text-gray-100">
 			<p>Thanks for signing up, {registered.name}!</p>
 			<p>
@@ -90,33 +88,31 @@
 				your account and sign in.
 			</p>
 		</div>
+
+		{#snippet actions()}
+			<Button variant="text" onclick={() => onClose()}>OK</Button>
+		{/snippet}
 	</Dialog>
 {:else}
-	<Dialog open onClose={() => onClose()} title={mode === 'login' ? 'Log in' : 'Sign up'}>
+	<Dialog open onclose={() => onClose()} title={mode === 'login' ? 'Log in' : 'Sign up'}>
 		<div class="space-y-4">
 			{#if mode === 'login'}
 				<p class="text-sm text-gray-600 dark:text-gray-400">
 					Enter your email and we'll send you a 6-digit login code.
 				</p>
-				<TextField label="Email" type="email" bind:value={email} fullWidth disabled={codeSent} />
+				<TextField label="Email" type="email" bind:value={email} disabled={codeSent} />
 				{#if codeSent}
 					<p class="text-sm text-gray-600 dark:text-gray-400">{loginMessage}</p>
-					<TextField
-						label="6-digit code"
-						bind:value={code}
-						fullWidth
-						inputmode="numeric"
-						maxlength={6}
-					/>
+					<TextField label="6-digit code" bind:value={code} inputmode="numeric" maxlength={6} />
 				{/if}
 			{:else}
 				<p class="text-sm text-gray-600 dark:text-gray-400">
 					Register to like and comment on photos. We'll email a link to verify your address.
 				</p>
-				<TextField label="Email" type="email" bind:value={email} fullWidth />
-				<TextField label="Nickname" bind:value={name} fullWidth />
-				<TextField label="Full name (optional)" bind:value={fullName} fullWidth />
-				<TextField label="About you (optional)" bind:value={description} fullWidth />
+				<TextField label="Email" type="email" bind:value={email} />
+				<TextField label="Nickname" bind:value={name} />
+				<TextField label="Full name (optional)" bind:value={fullName} />
+				<TextField label="About you (optional)" bind:value={description} />
 			{/if}
 
 			{#if error}

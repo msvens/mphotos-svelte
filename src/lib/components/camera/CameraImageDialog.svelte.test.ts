@@ -77,7 +77,7 @@ describe('CameraImageDialog', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'OK' }));
 
-		await vi.waitFor(() => expect(toast.toasts.some((t) => t.severity === 'error')).toBe(true));
+		await vi.waitFor(() => expect(toast.items.some((t) => t.severity === 'error')).toBe(true));
 		expect(camerasService.uploadCameraImage).not.toHaveBeenCalled();
 		expect(camerasService.updateCameraImageUrl).not.toHaveBeenCalled();
 	});

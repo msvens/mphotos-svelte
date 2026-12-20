@@ -191,7 +191,7 @@ describe('guest page', () => {
 			await fireEvent.click(screen.getByRole('button', { name: 'DELETE MY ACCOUNT' }));
 			await fireEvent.click(screen.getByRole('button', { name: 'DELETE' }));
 
-			await vi.waitFor(() => expect(toast.toasts[0]?.severity).toBe('error'));
+			await vi.waitFor(() => expect(toast.items[0]?.severity).toBe('error'));
 			expect(app.isGuest).toBe(true);
 			expect(screen.getByRole('heading', { name: 'Welcome back, Ada!' })).toBeInTheDocument();
 		});
