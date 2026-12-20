@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { IconButton, toast } from '@msvens/mellow-ui';
+	import { IconButton, PhotoGrid, toast } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { ChevronLeft, ChevronRight, Photo, Share } from 'svelte-hero-icons';
 	import { albumsService, photosService } from '$lib/api/services';
@@ -7,7 +7,7 @@
 	import { getAppState } from '$lib/stores/app.svelte';
 	import type { Album, PhotoMetadata } from '$lib/api/types';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
-	import PhotoGrid from '$lib/components/photo/PhotoGrid.svelte';
+	import { toPhotoItems, type PhotoItem } from '$lib/components/photo/photoItems';
 	import { copyAlbumLink } from '$lib/components/album/albumShare';
 
 	const app = getAppState();
@@ -126,7 +126,7 @@
 
 <!-- Owner-only per-tile controls: reorder + set-as-cover. Declared out here so the overlay
      (and its dark bar) is never rendered for guests. -->
-{#snippet ownerOverlay(photo: PhotoMetadata, index: number)}
+{#snippet ownerOverlay({ photo }: PhotoItem, index: number)}
 	<div class="flex items-center gap-1">
 		<IconButton
 			icon={ChevronLeft}
@@ -190,11 +190,10 @@
 			<div class="py-12 text-center text-gray-400">Add photos to this album</div>
 		{:else}
 			<PhotoGrid
-				{photos}
+				photos={toPhotoItems(photos, `/album/${album.id}`, codeQuery)}
+				empty="No photos available"
 				columns={app.uxConfig.photoGridCols}
-				spacing={app.uxConfig.photoGridSpacing}
-				linkTo={`/album/${album.id}`}
-				linkQuery={codeQuery}
+				gap={app.uxConfig.photoGridSpacing}
 				overlay={app.isUser ? ownerOverlay : undefined}
 			/>
 		{/if}

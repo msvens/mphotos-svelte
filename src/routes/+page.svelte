@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { BookOpen, ArchiveBox, Folder } from 'svelte-hero-icons';
-	import { IconButton, toast, Toggle } from '@msvens/mellow-ui';
+	import { IconButton, PhotoCarousel, PhotoGrid, toast, Toggle } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { getPhotoState } from '$lib/stores/photos.svelte';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
 	import Section from '$lib/components/layout/Section.svelte';
 	import Bio from '$lib/components/home/Bio.svelte';
-	import PhotoGrid from '$lib/components/photo/PhotoGrid.svelte';
-	import PhotoCarousel from '$lib/components/photo/carousel/PhotoCarousel.svelte';
+	import { toPhotoItems, type PhotoItem } from '$lib/components/photo/photoItems';
 	import PhotoAlbumsDialog from '$lib/components/photo/PhotoAlbumsDialog.svelte';
 	import { createViewport } from '$lib/viewport.svelte';
 	import type { PhotoMetadata } from '$lib/api/types';
@@ -54,6 +53,8 @@
 		return showPhotostream ? photoState.streamPhotos : photoState.photos;
 	});
 
+	let items = $derived(toPhotoItems(photos, '/photo'));
+
 	// Not while managing: the owner's album and photostream buttons need the grid.
 	let showCarousel = $derived(
 		!managing &&
@@ -63,8 +64,8 @@
 	);
 
 	// Only an owner looking at everything, and only photos outside the stream.
-	const dimPhoto = (photo: PhotoMetadata) =>
-		managing && !showPhotostream && !photoState.streamIds.has(photo.id);
+	const isDimmed = ({ id }: PhotoItem) =>
+		managing && !showPhotostream && !photoState.streamIds.has(id);
 
 	// The photostream is itself an album, so the picker is a second way to change membership.
 	// It writes straight through `setPhotoAlbums`, bypassing `setInStream` and leaving
@@ -88,7 +89,7 @@
 
 <!-- Declared out here rather than inline: an `{#if app.isUser}` inside the snippet would
      still render the overlay's dark bar for guests. -->
-{#snippet streamOverlay(photo: PhotoMetadata)}
+{#snippet streamOverlay({ photo }: PhotoItem)}
 	{@const inStream = photoState.streamIds.has(photo.id)}
 	<!-- Smaller below `sm`: on a phone the tiles are ~120px and full-size buttons hid the photo. -->
 	<div class="flex items-center gap-2 sm:gap-1">
@@ -138,15 +139,25 @@
 			{#if showCarousel}
 				<!-- Undoes <main>'s padding on phones, so the ring runs to the edges of the screen. -->
 				<div class="max-sm:-mx-4">
-					<PhotoCarousel {photos} linkTo="/photo" cardStyle={app.uxConfig.carouselStyle} />
+					<PhotoCarousel
+						photos={items}
+						variant={app.uxConfig.carouselStyle}
+						empty="No photos available"
+						labels={{
+							name: 'Photo carousel',
+							start: 'Start rotation',
+							pause: 'Pause rotation'
+						}}
+						bind:current={photoState.carouselPhotoId}
+					/>
 				</div>
 			{:else}
 				<PhotoGrid
-					{photos}
+					photos={items}
+					empty="No photos available"
 					columns={app.uxConfig.photoGridCols}
-					spacing={app.uxConfig.photoGridSpacing}
-					linkTo="/photo"
-					{dimPhoto}
+					gap={app.uxConfig.photoGridSpacing}
+					{isDimmed}
 					overlay={managing ? streamOverlay : undefined}
 				/>
 			{/if}

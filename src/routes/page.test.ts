@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/svelte';
 import { photosService, albumsService } from '$lib/api/services';
 import { AppState, defaultUXConfig } from '$lib/stores/app.svelte';
+import { PhotoState } from '$lib/stores/photos.svelte';
 import { renderWithApp, setViewport } from '$lib/test-utils';
 import type { PhotoMetadata, PhotoList, UXConfig } from '$lib/api/types';
 import Home from './+page.svelte';
@@ -14,7 +15,8 @@ vi.mock('$lib/api/services', () => ({
 		getPhotos: vi.fn(),
 		setPhotoAlbums: vi.fn(),
 		getPhotoAlbums: vi.fn(),
-		getPhotoThumbUrl: (id: string) => `/api/thumbs/${id}.jpg`
+		getPhotoThumbUrl: (id: string) => `/api/thumbs/${id}.jpg`,
+		getSquareUrl: (id: string) => `/api/squares/${id}.jpg`
 	},
 	albumsService: {
 		getAlbums: vi.fn(),
@@ -90,7 +92,7 @@ describe('home page', () => {
 		it('dims nothing', async () => {
 			renderWithApp(Home, { state: state(false) });
 			await vi.waitFor(() => expect(tiles()).toHaveLength(1));
-			expect(screen.getByAltText('Title a').className).toContain('opacity-100');
+			expect(screen.getByAltText('Title a').className).not.toContain('opacity-25');
 		});
 	});
 
@@ -127,6 +129,18 @@ describe('home page', () => {
 		it('gives the owner the grid to manage photos in', async () => {
 			await open('carousel', { owner: true });
 			expect(carousel()).toBeNull();
+		});
+
+		it('starts at the photo that was in front when it was left', async () => {
+			const photos = new PhotoState();
+			photos.carouselPhotoId = 'p4';
+			renderWithApp(Home, {
+				state: state(false, '', { photoGallery: 'carousel', carouselStyle: 'full' }),
+				photos
+			});
+			await vi.waitFor(() => expect(carousel()).not.toBeNull());
+
+			expect(carousel()!.querySelector('a[tabindex="0"]')).toHaveAttribute('href', '/photo/p4');
 		});
 
 		it('falls back to the grid for a handful of photos', async () => {
@@ -207,7 +221,7 @@ describe('home page', () => {
 			renderWithApp(Home, { state: state(true) });
 			await vi.waitFor(() => expect(tiles()).toHaveLength(3));
 
-			expect(screen.getByAltText('Title a').className).toContain('opacity-100');
+			expect(screen.getByAltText('Title a').className).not.toContain('opacity-25');
 			expect(screen.getByAltText('Title b').className).toContain('opacity-25');
 		});
 
@@ -231,7 +245,7 @@ describe('home page', () => {
 			await fireEvent.click(screen.getByText('Show Photostream'));
 
 			await vi.waitFor(() =>
-				expect(screen.getByAltText('Title a').className).toContain('opacity-100')
+				expect(screen.getByAltText('Title a').className).not.toContain('opacity-25')
 			);
 		});
 
@@ -286,14 +300,14 @@ describe('home page', () => {
 			await fireEvent.click(screen.getAllByRole('button', { name: 'Add to photostream' })[0]);
 
 			await vi.waitFor(() =>
-				expect(screen.getByAltText('Title b').className).toContain('opacity-100')
+				expect(screen.getByAltText('Title b').className).not.toContain('opacity-25')
 			);
 		});
 
 		it('dims a photo as soon as it is removed from the photostream', async () => {
 			renderWithApp(Home, { state: state(true) });
 			await vi.waitFor(() => expect(tiles()).toHaveLength(3));
-			expect(screen.getByAltText('Title a').className).toContain('opacity-100');
+			expect(screen.getByAltText('Title a').className).not.toContain('opacity-25');
 
 			await fireEvent.click(screen.getByRole('button', { name: 'Remove from photostream' }));
 
@@ -337,7 +351,7 @@ describe('home page', () => {
 			renderWithApp(Home, { state: state(true) });
 			await vi.waitFor(() => expect(tiles()).toHaveLength(3));
 			// Photo 'a' is in the stream, so undimmed to start with.
-			expect(screen.getByAltText('Title a').className).toContain('opacity-100');
+			expect(screen.getByAltText('Title a').className).not.toContain('opacity-25');
 
 			// Open the picker on tile 'a' and deselect the photostream album.
 			await fireEvent.click(screen.getAllByRole('button', { name: 'Select albums' })[0]);
