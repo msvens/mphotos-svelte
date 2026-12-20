@@ -6,14 +6,13 @@ const photo = (over: Partial<PhotoMetadata> = {}) =>
 	({ id: 'a', kind: 'photo', title: 'Title a', fileName: 'a.jpg', ...over }) as PhotoMetadata;
 
 describe('toPhotoItems', () => {
-	it('links to the photo and points at its thumb and square', () => {
+	it('links to the photo and points at its thumb', () => {
 		const original = photo();
 		expect(toPhotoItems([original], '/photo')).toEqual([
 			{
 				id: 'a',
 				href: '/photo/a',
 				src: '/api/thumbs/a.jpg',
-				srcLarge: '/api/squares/a.jpg',
 				alt: 'Title a',
 				duration: undefined,
 				photo: original

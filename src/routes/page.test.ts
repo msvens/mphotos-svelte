@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { screen, fireEvent } from '@testing-library/svelte';
+import { cleanup, screen, fireEvent } from '@testing-library/svelte';
 import { photosService, albumsService } from '$lib/api/services';
 import { AppState, defaultUXConfig } from '$lib/stores/app.svelte';
 import { PhotoState } from '$lib/stores/photos.svelte';
@@ -16,7 +16,7 @@ vi.mock('$lib/api/services', () => ({
 		setPhotoAlbums: vi.fn(),
 		getPhotoAlbums: vi.fn(),
 		getPhotoThumbUrl: (id: string) => `/api/thumbs/${id}.jpg`,
-		getSquareUrl: (id: string) => `/api/squares/${id}.jpg`
+		getPortraitSmallUrl: (id: string) => `/api/portraits-small/${id}.jpg`
 	},
 	albumsService: {
 		getAlbums: vi.fn(),
@@ -129,6 +129,16 @@ describe('home page', () => {
 		it('gives the owner the grid to manage photos in', async () => {
 			await open('carousel', { owner: true });
 			expect(carousel()).toBeNull();
+		});
+
+		it('shows the portrait versions in the carousel, and the square ones in the grid', async () => {
+			await open('carousel');
+			const src = (root: ParentNode) => root.querySelector('a[href="/photo/p0"] img');
+			expect(src(carousel()!)).toHaveAttribute('src', '/api/portraits-small/p0.jpg');
+			cleanup();
+
+			await open('grid');
+			expect(src(document)).toHaveAttribute('src', '/api/thumbs/p0.jpg');
 		});
 
 		it('starts at the photo that was in front when it was left', async () => {

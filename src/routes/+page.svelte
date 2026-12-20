@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { innerHeight, innerWidth } from 'svelte/reactivity/window';
+	import { photosService } from '$lib/api/services';
 	import { BookOpen, ArchiveBox, Folder } from 'svelte-hero-icons';
 	import { IconButton, PhotoCarousel, PhotoGrid, toast, Toggle } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
@@ -7,6 +9,7 @@
 	import Section from '$lib/components/layout/Section.svelte';
 	import Bio from '$lib/components/home/Bio.svelte';
 	import { toPhotoItems, type PhotoItem } from '$lib/components/photo/photoItems';
+	import { CARD_RATIO, carouselCards } from '$lib/components/photo/carouselCards';
 	import PhotoAlbumsDialog from '$lib/components/photo/PhotoAlbumsDialog.svelte';
 	import { createViewport } from '$lib/viewport.svelte';
 	import type { PhotoMetadata } from '$lib/api/types';
@@ -54,6 +57,16 @@
 	});
 
 	let items = $derived(toPhotoItems(photos, '/photo'));
+	let carouselItems = $derived(
+		items.map((item) => ({ ...item, src: photosService.getPortraitSmallUrl(item.id) }))
+	);
+	let cards = $derived(
+		carouselCards(app.uxConfig.carouselStyle, {
+			width: innerWidth.current ?? 0,
+			height: innerHeight.current ?? 0,
+			phone: viewport.isPhone
+		})
+	);
 
 	// Not while managing: the owner's album and photostream buttons need the grid.
 	let showCarousel = $derived(
@@ -137,11 +150,15 @@
 
 		<Section>
 			{#if showCarousel}
-				<!-- Undoes <main>'s padding on phones, so the ring runs to the edges of the screen. -->
+				<!-- Undoes <main>'s padding on phones: `carouselCards` leaves the margin. -->
 				<div class="max-sm:-mx-4">
 					<PhotoCarousel
-						photos={items}
+						photos={carouselItems}
 						variant={app.uxConfig.carouselStyle}
+						aspectRatio={CARD_RATIO}
+						cardSize={cards.height}
+						phoneCardSize={cards.height}
+						maxCards={cards.maxCards}
 						empty="No photos available"
 						labels={{
 							name: 'Photo carousel',

@@ -23,7 +23,6 @@ vi.mock('$lib/api/services', () => ({
 		updateAlbumOrder: vi.fn()
 	},
 	photosService: {
-		getSquareUrl: (id: string) => `/square/${id}`,
 		getPhotoThumbUrl: (id: string) => `/thumb/${id}`,
 		getLandscapeUrl: (id: string) => `/api/landscapes/${id}.jpg`
 	}
