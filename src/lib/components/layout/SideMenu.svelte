@@ -1,9 +1,11 @@
-<script lang="ts">
+<script module lang="ts">
 	export interface SideMenuItem {
 		id: string;
 		name: string;
 	}
+</script>
 
+<script lang="ts">
 	interface SideMenuProps {
 		items: SideMenuItem[];
 		activeItem: string;

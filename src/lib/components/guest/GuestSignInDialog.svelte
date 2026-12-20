@@ -119,13 +119,16 @@
 				<p class="text-sm text-red-500">{error}</p>
 			{/if}
 
-			<button
-				type="button"
-				class="text-sm text-blue-600 hover:underline dark:text-blue-400"
+			<!-- Pulled left by its padding, so the text lines up with the fields. -->
+			<Button
+				variant="text"
+				color="primary"
+				compact
+				class="-ml-3"
 				onclick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
 			>
 				{mode === 'login' ? 'New here? Sign up' : 'Already registered? Log in'}
-			</button>
+			</Button>
 		</div>
 
 		{#snippet actions()}

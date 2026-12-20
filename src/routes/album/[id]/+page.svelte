@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { IconButton, PhotoGrid, toast } from '@msvens/mellow-ui';
+	import { Button, IconButton, PhotoGrid, toast } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
 	import { ChevronLeft, ChevronRight, Photo, Share } from 'svelte-hero-icons';
 	import { albumsService, photosService } from '$lib/api/services';
@@ -173,15 +173,9 @@
 				{/if}
 			</div>
 			{#if app.isUser && photos.length > 1}
-				<button
-					onclick={saveOrdering}
-					disabled={!orderUpdated}
-					class="rounded border border-gray-500 px-3 py-1 text-sm transition-colors {orderUpdated
-						? 'cursor-pointer text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800'
-						: 'cursor-not-allowed text-gray-500'}"
-				>
+				<Button variant="outlined" compact onclick={saveOrdering} disabled={!orderUpdated}>
 					Save Ordering
-				</button>
+				</Button>
 			{/if}
 		</div>
 		{#if locked}

@@ -66,14 +66,15 @@
 			>
 				{filesText}
 			</div>
-			<button
-				type="button"
+			<Button
+				variant="text"
+				compact
 				onclick={() => fileInput?.click()}
 				disabled={updating}
-				class="absolute top-2 right-2 px-3 py-1 text-sm text-gray-900 transition-colors hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white dark:hover:text-gray-200"
+				class="absolute top-1.5 right-2"
 			>
 				CHOOSE FILE
-			</button>
+			</Button>
 		</div>
 	</div>
 

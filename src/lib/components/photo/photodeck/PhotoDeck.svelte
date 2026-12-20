@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Dialog, IconButton, toast } from '@msvens/mellow-ui';
+	import { Button, Dialog, IconButton, Link, toast } from '@msvens/mellow-ui';
 	import { goto } from '$app/navigation';
 	import {
 		ChevronLeft,
@@ -276,7 +276,7 @@
 {:else if !currentPhoto}
 	<div class="flex h-[80vh] flex-col items-center justify-center gap-3">
 		<div class="text-gray-400">Photo not found.</div>
-		<a href={backHref} class="text-blue-500 underline hover:text-blue-400">Back to photos</a>
+		<Link href={backHref} underline="always">Back to photos</Link>
 	</div>
 {:else if showOverlay}
 	<div
@@ -458,12 +458,9 @@
 
 							{#if currentPhoto.cameraModel}
 								<div>
-									Camera: <a
-										href="/camera/{modelToId(currentPhoto.cameraModel)}"
-										class="text-blue-600 hover:underline dark:text-blue-400"
-									>
+									Camera: <Link href="/camera/{modelToId(currentPhoto.cameraModel)}">
 										{currentPhoto.cameraModel}
-									</a>
+									</Link>
 								</div>
 							{/if}
 

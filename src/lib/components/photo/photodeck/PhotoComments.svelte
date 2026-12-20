@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import { getAppState } from '$lib/stores/app.svelte';
@@ -98,14 +99,14 @@
 		aria-label="Add comment..."
 		bind:value={newComment}
 		rows={1}></textarea>
-	<button
-		type="button"
+	<Button
+		variant="text"
+		compact
 		onclick={handlePostComment}
 		disabled={isPosting || !newComment.trim()}
-		class="rounded px-3 py-1 text-sm text-gray-900 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white dark:hover:bg-gray-800"
 	>
 		Post
-	</button>
+	</Button>
 </div>
 
 <div class="mt-4 space-y-4">

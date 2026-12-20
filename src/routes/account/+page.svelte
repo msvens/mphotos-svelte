@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getAppState } from '$lib/stores/app.svelte';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
-	import SideMenu, { type MenuItem } from '$lib/components/ui/SideMenu.svelte';
+	import SideMenu, { type SideMenuItem } from '$lib/components/layout/SideMenu.svelte';
 	import Login from '$lib/components/account/Login.svelte';
 	import Logout from '$lib/components/account/Logout.svelte';
 	import Profile from '$lib/components/account/Profile.svelte';
@@ -21,7 +21,7 @@
 	const MAINTENANCE = 'maintenance';
 	const LOGOUT = 'logout';
 
-	const menuItems: MenuItem[] = [
+	const menuItems: SideMenuItem[] = [
 		{ id: PROFILE, name: 'Profile' },
 		{ id: GUESTS, name: 'Guests' },
 		{ id: GOOGLE_DRIVE, name: 'Google Drive' },
