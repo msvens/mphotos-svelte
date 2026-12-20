@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import './layout.css';
 	import { Footer, preventFieldZoom, Toaster } from '@msvens/mellow-ui';
-	import favicon from '$lib/assets/favicon.svg';
 	import { setAppState } from '$lib/stores/app.svelte';
 	import { setPhotoState } from '$lib/stores/photos.svelte';
 	import { theme } from '$lib/stores/theme';
@@ -20,8 +19,6 @@
 		return theme.init();
 	});
 </script>
-
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
 <!--
 	--nav-height is the height of mellow-ui's Navbar: 65px normal, 49px dense. The sticky nav clears
