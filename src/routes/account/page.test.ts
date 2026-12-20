@@ -86,7 +86,6 @@ describe('account page gating', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'UX Config' }));
 
 		expect(await screen.findByLabelText('Grid Columns')).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: 'SAVE CONFIG' })).toBeInTheDocument();
 	});
 
 	it('renders the Google Drive section when selected', async () => {

@@ -221,6 +221,107 @@ describe('AppState.updatePhotostream', () => {
 	});
 });
 
+describe('AppState: trying out settings', () => {
+	/** A logged-in owner with 3 columns and album `a1` saved. */
+	async function owner(loggedIn = true) {
+		vi.mocked(authService.isLoggedIn).mockResolvedValue(loggedIn);
+		vi.mocked(userService.getUser).mockResolvedValue({ ...defaultUser, photoStreamAlbumId: 'a1' });
+		vi.mocked(userService.getUserConfig).mockResolvedValue(defaultUXConfig);
+		const app = new AppState();
+		await app.refreshAuth();
+		return app;
+	}
+
+	beforeEach(() => {
+		vi.mocked(userService.updateUserConfig).mockReset().mockResolvedValue(defaultUser);
+		vi.mocked(userService.updatePhotostream)
+			.mockReset()
+			.mockImplementation(async (photoStreamAlbumId) => ({ ...defaultUser, photoStreamAlbumId }));
+	});
+
+	it('puts the changes on top of the saved config', async () => {
+		const app = await owner();
+		app.tryOut({ photoGridCols: 7 });
+		app.tryOut({ showBio: false });
+		expect(app.uxConfig).toEqual({ ...defaultUXConfig, photoGridCols: 7, showBio: false });
+	});
+
+	it('has nothing to save once a setting is back to what it was', async () => {
+		const app = await owner();
+		app.tryOut({ photoGridCols: 7, photoStreamAlbumId: 'a2' });
+		expect(app.hasDraft).toBe(true);
+		app.tryOut({ photoGridCols: defaultUXConfig.photoGridCols, photoStreamAlbumId: 'a1' });
+		expect(app.hasDraft).toBe(false);
+	});
+
+	it('survives a reload', async () => {
+		(await owner()).tryOut({ photoGridCols: 7 });
+		const reloaded = await owner();
+		expect(reloaded.uxConfig.photoGridCols).toBe(7);
+		expect(reloaded.hasDraft).toBe(true);
+	});
+
+	it('is for the owner only', async () => {
+		(await owner()).tryOut({ photoGridCols: 7 });
+		const visitor = await owner(false);
+		expect(visitor.uxConfig).toEqual(defaultUXConfig);
+		expect(visitor.hasDraft).toBe(false);
+	});
+
+	it('is gone after discarding or logging out, also after a reload', async () => {
+		for (const drop of ['discardDraft', 'logout'] as const) {
+			const app = await owner();
+			app.tryOut({ photoGridCols: 7 });
+			await app[drop]();
+			expect(app.uxConfig).toEqual(defaultUXConfig);
+			expect((await owner()).hasDraft).toBe(false);
+		}
+	});
+
+	it('saves the whole config, and not the album when that is unchanged', async () => {
+		const app = await owner();
+		app.tryOut({ photoGridCols: 7 });
+		await app.saveDraft();
+		expect(userService.updateUserConfig).toHaveBeenCalledWith({
+			...defaultUXConfig,
+			photoGridCols: 7
+		});
+		expect(userService.updatePhotostream).not.toHaveBeenCalled();
+		expect(app.uxConfig.photoGridCols).toBe(7);
+		expect(app.hasDraft).toBe(false);
+	});
+
+	it('saves the album on its own', async () => {
+		const app = await owner();
+		app.tryOut({ photoStreamAlbumId: 'a2' });
+		expect(app.user.photoStreamAlbumId).toBe('a1');
+		await app.saveDraft();
+		expect(userService.updatePhotostream).toHaveBeenCalledWith('a2');
+		expect(userService.updateUserConfig).not.toHaveBeenCalled();
+		expect(app.hasDraft).toBe(false);
+	});
+
+	it('keeps only what could not be saved', async () => {
+		vi.mocked(userService.updatePhotostream).mockRejectedValue(new Error('nope'));
+		const app = await owner();
+		app.tryOut({ photoGridCols: 7, photoStreamAlbumId: 'a2' });
+		await expect(app.saveDraft()).rejects.toThrow('nope');
+		expect(app.chosenPhotostream).toBe('a2');
+		app.discardDraft();
+		expect(app.uxConfig.photoGridCols).toBe(7);
+	});
+
+	it('keeps a change made while saving', async () => {
+		const app = await owner();
+		app.tryOut({ photoGridCols: 7 });
+		const saving = app.saveDraft();
+		app.tryOut({ photoGridCols: 8 });
+		await saving;
+		expect(app.uxConfig.photoGridCols).toBe(8);
+		expect(app.hasDraft).toBe(true);
+	});
+});
+
 describe('AppState.refreshGuest', () => {
 	it('guest present: sets guest and isGuest=true', async () => {
 		vi.mocked(guestsService.isGuest).mockResolvedValue(true);

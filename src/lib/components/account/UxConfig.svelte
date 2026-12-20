@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {
-		Button,
 		RadioGroup,
 		Select,
 		TextField,
-		toast,
 		Toggle,
 		type RadioOption,
 		type SelectOption
 	} from '@msvens/mellow-ui';
 	import { albumsService } from '$lib/api/services';
-	import { getAppState, defaultUXConfig } from '$lib/stores/app.svelte';
+	import { getAppState } from '$lib/stores/app.svelte';
+	import { getPhotoState } from '$lib/stores/photos.svelte';
 	import { Colors } from '$lib/colors';
 	import type { Album, UXConfig } from '$lib/api/types';
 
 	const app = getAppState();
+	const photoState = getPhotoState();
 
 	const MIN_COLS = 1;
 	const MAX_COLS = 12;
@@ -52,31 +52,23 @@
 		{ value: 'full', label: 'Full cards' }
 	];
 
-	// Each field is *seeded* from the store and re-seeded whenever it changes: editing a
-	// control overrides the derived value, and saving (which reassigns `app.uxConfig`)
-	// drops the overrides. That's the rune equivalent of the React original's
-	// `useEffect(..., [uxConfig])` reset — no effect, no bookkeeping.
-	//
-	// Note this differs from Profile.svelte, which seeds `$state` once and never re-syncs.
-	// That's deliberate on both sides: React's Profile has no reset effect; UX Config does.
-	// `number | undefined`, not string: `bind:value` on a number input coerces for us, and
-	// yields `undefined` while the field is empty — which is exactly the intermediate state
-	// the React original couldn't express (`Number(value) || 1` snapped it to 1 per keystroke).
+	// A local copy, as the field may be empty or out of range while typing. It follows the config
+	// again as soon as that changes.
 	let cols: number | undefined = $derived(app.uxConfig.photoGridCols);
-	let gridSpacing = $derived(app.uxConfig.photoGridSpacing);
-	// The photostream album is a first-class user property (its own endpoint), no longer
-	// part of the UX-config blob — seed it from the user, save it via app.updatePhotostream.
-	let albumId = $derived(app.user.photoStreamAlbumId);
-	let showBio = $derived(app.uxConfig.showBio);
-	let denseTopBar = $derived(app.uxConfig.denseTopBar);
-	let denseBottomBar = $derived(app.uxConfig.denseBottomBar);
-	let photoBackground = $derived(app.uxConfig.photoBackgroundColor);
-	let photoBorders = $derived(app.uxConfig.photoBorders);
-	let photoGallery = $derived(app.uxConfig.photoGallery);
-	let carouselStyle = $derived(app.uxConfig.carouselStyle);
+
+	function setCols(input: number | undefined) {
+		cols = input;
+		if (input === undefined || !Number.isFinite(input)) return;
+		app.tryOut({ photoGridCols: Math.min(MAX_COLS, Math.max(MIN_COLS, Math.round(input))) });
+	}
+
+	/** Only visitors get the carousel, so show the owner the landing page as one. */
+	function tryGallery(changes: Pick<Partial<UXConfig>, 'photoGallery' | 'carouselStyle'>) {
+		app.tryOut(changes);
+		photoState.viewAsVisitor = true;
+	}
 
 	let albums = $state<Album[]>([]);
-	let saving = $state(false);
 
 	let albumOptions = $derived(albums.map((a) => ({ value: a.id, label: a.name })));
 
@@ -87,95 +79,95 @@
 			console.error('Error fetching albums:', e);
 		}
 	});
-
-	/** Empty or nonsense falls back to the default; anything else is clamped to 1–12. */
-	function clampCols(input: number | undefined): number {
-		if (input === undefined || !Number.isFinite(input)) return defaultUXConfig.photoGridCols;
-		return Math.min(MAX_COLS, Math.max(MIN_COLS, Math.round(input)));
-	}
-
-	async function handleUpdate() {
-		saving = true;
-		try {
-			const config: UXConfig = {
-				photoGridCols: clampCols(cols),
-				photoGridSpacing: gridSpacing,
-				// Neither has a control; carry the stored value through untouched.
-				photoItemsLoad: app.uxConfig.photoItemsLoad,
-				windowFullScreen: app.uxConfig.windowFullScreen,
-				showBio,
-				photoBackgroundColor: photoBackground,
-				denseTopBar,
-				denseBottomBar,
-				photoBorders,
-				photoGallery,
-				carouselStyle
-			};
-			await app.updateUXConfig(config);
-			// The photostream album lives on its own endpoint now; only write when it changed.
-			if (albumId !== app.user.photoStreamAlbumId) {
-				await app.updatePhotostream(albumId);
-			}
-			toast.success('Configuration saved successfully');
-		} catch (error) {
-			console.error('Error saving config:', error);
-			toast.error('Failed to save configuration');
-		} finally {
-			saving = false;
-		}
-	}
 </script>
 
 <div class="max-w-2xl space-y-6">
+	<p class="text-sm text-gray-600 dark:text-gray-400">
+		Changes show right away, but only to you, until you save them. The photostream album changes
+		when you save.
+	</p>
+
 	<TextField
 		id="cols"
 		label="Grid Columns"
-		bind:value={cols}
+		bind:value={() => cols, setCols}
+		onblur={() => (cols = app.uxConfig.photoGridCols)}
 		type="number"
 		min={MIN_COLS}
 		max={MAX_COLS}
 		step="1"
 	/>
 
-	<Select id="gridSpacing" label="Grid Spacing" bind:value={gridSpacing} options={gridSpacings} />
+	<Select
+		id="gridSpacing"
+		label="Grid Spacing"
+		bind:value={
+			() => app.uxConfig.photoGridSpacing, (photoGridSpacing) => app.tryOut({ photoGridSpacing })
+		}
+		options={gridSpacings}
+	/>
 
 	<Select
 		id="photoStreamAlbum"
 		label="Photostream Album"
-		bind:value={albumId}
+		bind:value={
+			() => app.chosenPhotostream, (photoStreamAlbumId) => app.tryOut({ photoStreamAlbumId })
+		}
 		options={albumOptions}
 		placeholder="Select an album..."
 	/>
 
 	<div class="grid grid-cols-3 gap-4 py-4">
-		<Toggle bind:checked={showBio} label="Show Bio" />
-		<Toggle bind:checked={denseTopBar} label="Dense Topbar" />
-		<Toggle bind:checked={denseBottomBar} label="Dense Bottombar" />
+		<Toggle
+			bind:checked={() => app.uxConfig.showBio, (showBio) => app.tryOut({ showBio })}
+			label="Show Bio"
+		/>
+		<Toggle
+			bind:checked={() => app.uxConfig.denseTopBar, (denseTopBar) => app.tryOut({ denseTopBar })}
+			label="Dense Topbar"
+		/>
+		<Toggle
+			bind:checked={
+				() => app.uxConfig.denseBottomBar, (denseBottomBar) => app.tryOut({ denseBottomBar })
+			}
+			label="Dense Bottombar"
+		/>
 	</div>
 
 	<div class="grid grid-cols-3 gap-8 py-4">
-		<RadioGroup label="Photo Background" bind:value={photoBackground} options={backgrounds} />
-		<RadioGroup label="Photo Borders" bind:value={photoBorders} options={borderOptions} />
+		<RadioGroup
+			label="Photo Background"
+			bind:value={
+				() => app.uxConfig.photoBackgroundColor,
+				(photoBackgroundColor) => app.tryOut({ photoBackgroundColor })
+			}
+			options={backgrounds}
+		/>
+		<RadioGroup
+			label="Photo Borders"
+			bind:value={() => app.uxConfig.photoBorders, (photoBorders) => app.tryOut({ photoBorders })}
+			options={borderOptions}
+		/>
 	</div>
 
 	<div>
 		<div class="flex flex-wrap gap-x-12 gap-y-6">
-			<RadioGroup label="Landing Page Gallery" bind:value={photoGallery} options={galleryOptions} />
+			<RadioGroup
+				label="Landing Page Gallery"
+				bind:value={() => app.uxConfig.photoGallery, (photoGallery) => tryGallery({ photoGallery })}
+				options={galleryOptions}
+			/>
 			<RadioGroup
 				label="Carousel Style"
-				bind:value={carouselStyle}
+				bind:value={
+					() => app.uxConfig.carouselStyle, (carouselStyle) => tryGallery({ carouselStyle })
+				}
 				options={carouselOptions}
-				disabled={photoGallery === 'grid'}
+				disabled={app.uxConfig.photoGallery === 'grid'}
 			/>
 		</div>
 		<p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-			Shown to visitors. Use “View as visitor” on the landing page to see it.
+			Shown to visitors. Changing it turns on “View as visitor” on the landing page.
 		</p>
-	</div>
-
-	<div class="pt-4">
-		<Button onclick={handleUpdate} disabled={saving}>
-			{saving ? 'SAVING...' : 'SAVE CONFIG'}
-		</Button>
 	</div>
 </div>

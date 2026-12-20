@@ -7,6 +7,7 @@
 	import { setPhotoState } from '$lib/stores/photos.svelte';
 	import { theme } from '$lib/stores/theme';
 	import Navbar from '$lib/components/layout/Navbar.svelte';
+	import UnsavedSettings from '$lib/components/layout/UnsavedSettings.svelte';
 
 	let { children } = $props();
 
@@ -44,6 +45,7 @@
 		]}
 		dense={app.uxConfig.denseBottomBar}
 	/>
+	<UnsavedSettings />
 </div>
 
 <Toaster />

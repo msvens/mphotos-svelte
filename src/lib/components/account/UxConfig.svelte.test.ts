@@ -36,12 +36,9 @@ function loggedInState(config: Partial<UXConfig> = {}, album = ''): AppState {
 	return s;
 }
 
-const saveButton = () => screen.getByRole('button', { name: /SAVE CONFIG|SAVING/ });
-
 beforeEach(() => {
 	vi.mocked(albumsService.getAlbums).mockReset().mockResolvedValue(albums);
-	vi.mocked(userService.updateUserConfig).mockReset().mockResolvedValue(mockUser);
-	vi.mocked(userService.updatePhotostream).mockReset().mockResolvedValue(mockUser);
+	vi.mocked(userService.updateUserConfig).mockReset();
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -91,189 +88,98 @@ describe('UxConfig', () => {
 			expect(await screen.findByRole('combobox', { name: /Photostream Album/ })).toHaveTextContent(
 				'Select an album...'
 			);
-			expect(saveButton()).toBeEnabled();
+			expect(screen.getByLabelText('Show Bio')).toBeEnabled();
 		});
 	});
 
-	describe('saving', () => {
-		it('sends every field, including the two with no control', async () => {
-			const state = loggedInState({ photoItemsLoad: 42, windowFullScreen: true });
-			renderWithApp(UxConfig, { state });
+	describe('trying out', () => {
+		it('uses a change right away, without saving it', async () => {
+			const { state } = renderWithApp(UxConfig, { state: loggedInState() });
 
 			await fireEvent.click(screen.getByText('Dense Topbar'));
-			await fireEvent.click(saveButton());
 
-			await vi.waitFor(() => expect(userService.updateUserConfig).toHaveBeenCalled());
-			expect(userService.updateUserConfig).toHaveBeenCalledWith({
-				...defaultUXConfig,
-				photoItemsLoad: 42,
-				windowFullScreen: true,
-				denseTopBar: true
-			});
-			// The photostream album is unchanged, so its dedicated endpoint isn't touched.
-			expect(userService.updatePhotostream).not.toHaveBeenCalled();
+			expect(state.uxConfig.denseTopBar).toBe(true);
+			expect(state.hasDraft).toBe(true);
+			expect(userService.updateUserConfig).not.toHaveBeenCalled();
 		});
 
-		it('saves the chosen landing page gallery', async () => {
-			renderWithApp(UxConfig, { state: loggedInState() });
-			expect(screen.getByLabelText('Grid')).toBeChecked();
+		it('shows the saved settings again when the changes are discarded', async () => {
+			const { state } = renderWithApp(UxConfig, { state: loggedInState({ photoGridCols: 5 }) });
+			await fireEvent.click(screen.getByLabelText('Show Bio'));
+			await fireEvent.input(screen.getByLabelText('Grid Columns'), { target: { value: '8' } });
+
+			state.discardDraft();
+
+			await vi.waitFor(() => expect(screen.getByLabelText('Grid Columns')).toHaveValue(5));
+			expect(screen.getByLabelText('Show Bio')).toBeChecked();
+		});
+
+		it('shows the landing page as a visitor once the gallery is changed', async () => {
+			const { state, photos } = renderWithApp(UxConfig, { state: loggedInState() });
+			await fireEvent.click(screen.getByText('Dense Topbar'));
+			expect(photos.viewAsVisitor).toBe(false);
 
 			await fireEvent.click(screen.getByLabelText('Carousel on mobile only'));
-			await fireEvent.click(saveButton());
 
-			await vi.waitFor(() =>
-				expect(userService.updateUserConfig).toHaveBeenCalledWith(
-					expect.objectContaining({ photoGallery: 'carousel-mobile' })
-				)
-			);
+			expect(state.uxConfig.photoGallery).toBe('carousel-mobile');
+			expect(photos.viewAsVisitor).toBe(true);
 		});
 
 		it('enables the carousel style only when a carousel is chosen', async () => {
-			renderWithApp(UxConfig, { state: loggedInState() });
+			const { state } = renderWithApp(UxConfig, { state: loggedInState() });
 			expect(screen.getByLabelText('Full cards')).toBeDisabled();
 
 			await fireEvent.click(screen.getByLabelText('Carousel'));
 			expect(screen.getByLabelText('Full cards')).toBeEnabled();
 			expect(screen.getByLabelText('Flipping cards')).toBeChecked();
 			await fireEvent.click(screen.getByLabelText('Full cards'));
-			await fireEvent.click(saveButton());
 
-			await vi.waitFor(() =>
-				expect(userService.updateUserConfig).toHaveBeenCalledWith(
-					expect.objectContaining({ photoGallery: 'carousel', carouselStyle: 'full' })
-				)
-			);
+			expect(state.uxConfig).toMatchObject({ photoGallery: 'carousel', carouselStyle: 'full' });
 		});
 
-		it('writes a changed photostream album to its own endpoint', async () => {
-			const state = loggedInState({}, 'a1');
-			renderWithApp(UxConfig, { state });
-
+		it('shows the chosen photostream album, but leaves the one in use alone', async () => {
+			const { state } = renderWithApp(UxConfig, { state: loggedInState({}, 'a1') });
 			const combo = await screen.findByRole('combobox', { name: /Photostream Album/ });
+
 			await fireEvent.click(combo);
 			await fireEvent.click(screen.getByRole('option', { name: 'Winter' }));
-			await fireEvent.click(saveButton());
 
-			await vi.waitFor(() => expect(userService.updatePhotostream).toHaveBeenCalledWith('a2'));
-			// The config PUT no longer carries the album id.
-			expect(userService.updateUserConfig).toHaveBeenCalledWith(
-				expect.not.objectContaining({ photoStreamAlbumId: expect.anything() })
-			);
-		});
-
-		it('toasts on success', async () => {
-			const { toast } = renderWithApp(UxConfig, { state: loggedInState() });
-
-			await fireEvent.click(saveButton());
-
-			await vi.waitFor(() => expect(toast.items).toHaveLength(1));
-			expect(toast.items[0]).toMatchObject({
-				severity: 'success',
-				message: 'Configuration saved successfully'
-			});
-		});
-
-		it('toasts on failure', async () => {
-			vi.mocked(userService.updateUserConfig).mockRejectedValue(new Error('nope'));
-			const { toast } = renderWithApp(UxConfig, { state: loggedInState() });
-
-			await fireEvent.click(saveButton());
-
-			await vi.waitFor(() => expect(toast.items).toHaveLength(1));
-			expect(toast.items[0]).toMatchObject({
-				severity: 'error',
-				message: 'Failed to save configuration'
-			});
-		});
-
-		it('disables the button and shows progress while in flight', async () => {
-			let resolve!: (v: User) => void;
-			vi.mocked(userService.updateUserConfig).mockReturnValue(
-				new Promise<User>((r) => (resolve = r))
-			);
-			renderWithApp(UxConfig, { state: loggedInState() });
-
-			await fireEvent.click(saveButton());
-
-			const pending = await screen.findByRole('button', { name: 'SAVING...' });
-			expect(pending).toBeDisabled();
-
-			resolve(mockUser);
-			await vi.waitFor(() => expect(saveButton()).toBeEnabled());
+			expect(combo).toHaveTextContent('Winter');
+			expect(state.hasDraft).toBe(true);
+			expect(state.user.photoStreamAlbumId).toBe('a1');
 		});
 	});
 
 	describe('grid columns', () => {
-		it('clamps an over-large value on save', async () => {
-			const state = loggedInState({ photoGridCols: 3 });
-			renderWithApp(UxConfig, { state });
+		const field = () => screen.getByLabelText('Grid Columns');
 
-			await fireEvent.input(screen.getByLabelText('Grid Columns'), { target: { value: '999' } });
-			await fireEvent.click(saveButton());
-
-			await vi.waitFor(() => expect(userService.updateUserConfig).toHaveBeenCalled());
-			expect(userService.updateUserConfig).toHaveBeenCalledWith(
-				expect.objectContaining({ photoGridCols: 12 })
-			);
+		it.each([
+			['999', 12],
+			['-4', 1]
+		])('turns %s into %s', async (value, expected) => {
+			const { state } = renderWithApp(UxConfig, { state: loggedInState({ photoGridCols: 5 }) });
+			await fireEvent.input(field(), { target: { value } });
+			expect(state.uxConfig.photoGridCols).toBe(expected);
+			expect(field()).toHaveValue(expected);
 		});
 
-		it('falls back to the default when cleared', async () => {
-			renderWithApp(UxConfig, { state: loggedInState({ photoGridCols: 5 }) });
+		it('can be emptied while typing, and goes back to the number in use afterwards', async () => {
+			const { state } = renderWithApp(UxConfig, { state: loggedInState({ photoGridCols: 5 }) });
 
-			await fireEvent.input(screen.getByLabelText('Grid Columns'), { target: { value: '' } });
-			await fireEvent.click(saveButton());
+			await fireEvent.input(field(), { target: { value: '' } });
+			expect(field()).toHaveValue(null);
+			expect(state.uxConfig.photoGridCols).toBe(5);
 
-			await vi.waitFor(() => expect(userService.updateUserConfig).toHaveBeenCalled());
-			expect(userService.updateUserConfig).toHaveBeenCalledWith(
-				expect.objectContaining({ photoGridCols: defaultUXConfig.photoGridCols })
-			);
-		});
-
-		it('clamps a zero or negative value up to the minimum', async () => {
-			renderWithApp(UxConfig, { state: loggedInState() });
-
-			await fireEvent.input(screen.getByLabelText('Grid Columns'), { target: { value: '-4' } });
-			await fireEvent.click(saveButton());
-
-			await vi.waitFor(() => expect(userService.updateUserConfig).toHaveBeenCalled());
-			expect(userService.updateUserConfig).toHaveBeenCalledWith(
-				expect.objectContaining({ photoGridCols: 1 })
-			);
-		});
-
-		it('lets the field be emptied while typing', async () => {
-			// The React original coerced empty to 1 on every keystroke, so the field could
-			// never be cleared.
-			renderWithApp(UxConfig, { state: loggedInState({ photoGridCols: 5 }) });
-			const input = screen.getByLabelText('Grid Columns');
-
-			await fireEvent.input(input, { target: { value: '' } });
-
-			expect(input).toHaveValue(null);
+			await fireEvent.blur(field());
+			expect(field()).toHaveValue(5);
 		});
 
 		it('constrains the input natively', () => {
 			renderWithApp(UxConfig, { state: loggedInState() });
 
-			const input = screen.getByLabelText('Grid Columns');
-			expect(input).toHaveAttribute('type', 'number');
-			expect(input).toHaveAttribute('min', '1');
-			expect(input).toHaveAttribute('max', '12');
+			expect(field()).toHaveAttribute('type', 'number');
+			expect(field()).toHaveAttribute('min', '1');
+			expect(field()).toHaveAttribute('max', '12');
 		});
-	});
-
-	it('re-seeds the form from the store after a save', async () => {
-		// The $derived contract: local edits override, and adopting a new uxConfig drops
-		// the override. Typing 999 and saving must leave the field showing the clamped 12.
-		const state = loggedInState({ photoGridCols: 3 });
-		renderWithApp(UxConfig, { state });
-
-		await fireEvent.input(screen.getByLabelText('Grid Columns'), { target: { value: '999' } });
-		expect(screen.getByLabelText('Grid Columns')).toHaveValue(999);
-
-		await fireEvent.click(saveButton());
-
-		await vi.waitFor(() => expect(screen.getByLabelText('Grid Columns')).toHaveValue(12));
-		expect(state.uxConfig.photoGridCols).toBe(12);
 	});
 });
