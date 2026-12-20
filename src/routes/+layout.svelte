@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import './layout.css';
-	import { preventFieldZoom, Toaster } from '@msvens/mellow-ui';
+	import { Footer, preventFieldZoom, Toaster } from '@msvens/mellow-ui';
 	import favicon from '$lib/assets/favicon.svg';
 	import { setAppState } from '$lib/stores/app.svelte';
 	import { setPhotoState } from '$lib/stores/photos.svelte';
 	import { theme } from '$lib/stores/theme';
 	import Navbar from '$lib/components/layout/Navbar.svelte';
-	import Footer from '$lib/components/layout/Footer.svelte';
 
 	let { children } = $props();
 
@@ -24,9 +23,8 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
 <!--
-	--nav-height mirrors Navbar's box model (py-* + h-* row + 1px border): 65px normal,
-	49px dense. The sticky nav clears content itself; this var is only for the two overlays
-	that still need the number — the mobile drawer and the deck's min-height.
+	--nav-height is the height of mellow-ui's Navbar: 65px normal, 49px dense. The sticky nav clears
+	content itself; only the photo deck and the crop pages need the number, for their min-height.
 -->
 <div
 	class="flex min-h-screen flex-col"
@@ -38,7 +36,14 @@
 			{@render children()}
 		</main>
 	</div>
-	<Footer />
+	<Footer
+		links={[
+			{ href: '/about', label: 'About' },
+			{ href: '/', label: 'Mellowtech.org' },
+			{ href: '/account', label: 'Account' }
+		]}
+		dense={app.uxConfig.denseBottomBar}
+	/>
 </div>
 
 <Toaster />

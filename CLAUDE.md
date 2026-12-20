@@ -18,8 +18,8 @@ Svelte 5 / SvelteKit. Static SPA (client-rendered), talks to the Go backend
 # Conventions
 
 - **Svelte 5 runes** (`$state`, `$derived`, `$effect`) for reactivity (runes mode is forced
-  on in `vite.config.ts`); stores/context for cross-page state (ports the 4 React contexts:
-  MP/auth, Photo, Theme, Toast).
+  on in `vite.config.ts`); stores/context for cross-page state (auth/config and photos; theme and
+  toasts are mellow-ui's).
 - **API layer** lives in `src/lib/api/` — ported from mphotos-ui: `config.ts` (endpoint map,
   all under `/api`), `client.ts` (fetch wrapper, `{ data }` / `{ error }` envelope),
   per-domain modules under `services/`. Import via the `$lib` alias.
@@ -27,7 +27,11 @@ Svelte 5 / SvelteKit. Static SPA (client-rendered), talks to the Go backend
   tokens/headers client-side. Keep data fetching client-side (SPA) — no server `load`.
 - **Rendering**: static SPA — `ssr = false` / `prerender = false` in `src/routes/+layout.ts`,
   `adapter-static` with `fallback: 'index.html'`.
-- **Styling**: Tailwind CSS v4 (via `@tailwindcss/vite`). Icons: a Heroicons-for-Svelte package.
+- **UI components** come from the shared library `@msvens/mellow-ui` (`../mellow-ui`, installed by git
+  tag). Check its `COMPONENTS.md` before creating a UI component. If one lacks something, fix it there
+  in a new release rather than working around it here.
+- **Styling**: Tailwind CSS v4 (via `@tailwindcss/vite`), with mellow-ui's colour names (`bg-surface`,
+  `text-fg`, `text-fg-muted`, `border-line`). Icons: `svelte-hero-icons`.
 - Routes in `src/routes/`; feature components under `src/lib/components/`.
 - Tests under `src/**/*.{test,spec}.ts` (Vitest + jsdom).
 

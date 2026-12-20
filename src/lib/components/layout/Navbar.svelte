@@ -1,110 +1,47 @@
+<!-- mellow-ui's bar with this site's logo, links and light/dark button. -->
 <script lang="ts">
-	import { IconButton } from '@msvens/mellow-ui';
 	import { page } from '$app/state';
-	import { Icon, Bars3, Sun, Moon } from 'svelte-hero-icons';
+	import { Home, Photo, Folder, Camera, User, Sun, Moon } from 'svelte-hero-icons';
+	import { IconButton, Navbar, type NavItem } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { theme } from '$lib/stores/theme';
-	import { navigation, isActiveRoute } from './nav';
 	import Logo from '../ui/Logo.svelte';
 
 	const app = getAppState();
 
-	let menuOpen = $state(false);
+	const links: NavItem[] = [
+		{ label: 'Home', href: '/', icon: Home },
+		{ label: 'Photo', href: '/photo', icon: Photo },
+		{ label: 'Album', href: '/album', icon: Folder },
+		{ label: 'Camera', href: '/camera', icon: Camera },
+		{ label: 'Guest', href: '/guest', icon: User }
+	];
 
-	// Dense mode: smaller height and icon size
-	let isDense = $derived(app.uxConfig.denseTopBar);
-	let navHeight = $derived(isDense ? 'h-10' : 'h-12'); // 40px vs 48px
-	// 'large' (48px) fills the h-12 row exactly; 'medium' (40px) fills the dense h-10 row.
-	let iconSize: 'medium' | 'large' = $derived(isDense ? 'medium' : 'large');
-	let mobileIconSize = $derived(isDense ? 'w-6 h-6' : 'w-8 h-8');
-	let paddingY = $derived(isDense ? 'py-1' : 'py-2');
-	let logoSize = $derived(isDense ? 'w-8 h-8' : 'w-10 h-10');
+	let dense = $derived(app.uxConfig.denseTopBar);
+	let dark = $derived(theme.current === 'dark');
 </script>
 
-<nav
-	class="sticky top-0 z-50 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-surface"
+<Navbar
+	brandLabel="Mellowtech Photos"
+	currentPath={page.url.pathname}
+	endItems={links}
+	display="icon"
+	{dense}
 >
-	<div class="mx-auto max-w-full px-1 {paddingY}">
-		<div class="flex justify-between {navHeight}">
-			<!-- App name - left aligned -->
-			<div class="flex flex-shrink-0 items-center pl-1">
-				<a href="/" class="flex cursor-pointer items-center gap-2">
-					<Logo class="{logoSize} flex-shrink-0 text-gray-900 dark:text-white" />
-					<div
-						class="text-base font-light uppercase leading-tight tracking-widest text-gray-900 dark:text-white"
-					>
-						<span class="block">Mellowtech</span>
-						<span class="block">Photos</span>
-					</div>
-				</a>
-			</div>
-
-			<!-- Navigation icons - right aligned -->
-			<div class="flex items-center pr-1">
-				<div class="hidden md:flex md:space-x-1">
-					{#each navigation as item (item.name)}
-						{@const active = isActiveRoute(page.url.pathname, item.href)}
-						<IconButton
-							href={item.href}
-							icon={item.icon}
-							size={iconSize}
-							title={item.name}
-							aria-current={active ? 'page' : undefined}
-						/>
-					{/each}
-				</div>
-
-				<!-- Mobile menu button -->
-				<div class="flex items-center md:hidden">
-					<IconButton
-						icon={Bars3}
-						onclick={() => (menuOpen = !menuOpen)}
-						title="Open menu"
-						size={iconSize}
-					/>
-				</div>
-
-				<!-- Theme toggle - far right, visible on desktop and mobile; each visitor's own choice -->
-				<IconButton
-					icon={theme.current === 'dark' ? Sun : Moon}
-					onclick={() => theme.toggle()}
-					title={theme.current === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-					tooltipPlacement="bottom"
-					size={iconSize}
-				/>
-			</div>
+	{#snippet brand()}
+		<Logo class="shrink-0 {dense ? 'size-8' : 'size-10'}" />
+		<div class="text-base leading-tight font-light tracking-widest uppercase">
+			<span class="block">Mellowtech</span>
+			<span class="block">Photos</span>
 		</div>
-	</div>
+	{/snippet}
 
-	<!-- Mobile menu overlay -->
-	<button
-		aria-label="Close menu"
-		class="fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 {menuOpen
-			? 'opacity-100'
-			: 'pointer-events-none opacity-0'}"
-		onclick={() => (menuOpen = false)}
-	></button>
-
-	<!-- Mobile menu -->
-	<div
-		class="fixed right-0 top-[var(--nav-height)] z-50 h-[calc(100dvh-var(--nav-height))] w-56 border-l border-gray-200 bg-white shadow-lg transition-all duration-200 ease-in-out dark:border-gray-700 dark:bg-surface md:hidden {menuOpen
-			? 'translate-x-0 opacity-100'
-			: 'pointer-events-none translate-x-4 opacity-0'}"
-	>
-		<div class="py-2">
-			{#each navigation as item (item.name)}
-				{@const active = isActiveRoute(page.url.pathname, item.href)}
-				<a
-					href={item.href}
-					onclick={() => (menuOpen = false)}
-					class="flex items-center px-4 {isDense ? 'py-2' : 'py-3'} transition-colors {active
-						? 'text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800'
-						: 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white'}"
-				>
-					<Icon src={item.icon} class="{mobileIconSize} stroke-[1.25]" aria-hidden="true" />
-					<span class="ml-4 {isDense ? 'text-base' : 'text-lg'} font-light">{item.name}</span>
-				</a>
-			{/each}
-		</div>
-	</div>
-</nav>
+	{#snippet actions()}
+		<IconButton
+			icon={dark ? Sun : Moon}
+			title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+			size={dense ? 'medium' : 'large'}
+			onclick={() => theme.toggle()}
+		/>
+	{/snippet}
+</Navbar>
