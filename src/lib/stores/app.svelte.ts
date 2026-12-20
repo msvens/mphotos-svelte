@@ -20,6 +20,20 @@ export const defaultUXConfig: UXConfig = {
 	windowFullScreen: false
 };
 
+/** Settings the owner is trying out: only those that differ from what is saved. */
+export type SettingsDraft = Partial<UXConfig & Pick<User, 'photoStreamAlbumId'>>;
+
+/** In `sessionStorage`: the draft survives a reload, but not closing the tab. */
+export const DRAFT_KEY = 'settings-draft';
+
+function readDraft(): SettingsDraft {
+	try {
+		return JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? '{}');
+	} catch {
+		return {};
+	}
+}
+
 export const defaultUser: User = { name: '', bio: '', pic: '', photoStreamAlbumId: '' };
 
 /**
@@ -32,12 +46,75 @@ export const defaultUser: User = { name: '', bio: '', pic: '', photoStreamAlbumI
 export class AppState {
 	user = $state<User>(defaultUser);
 	guest = $state<Guest | undefined>(undefined);
-	uxConfig = $state<UXConfig>(defaultUXConfig);
 	isUser = $state(false);
 	isGuest = $state(false);
 	loading = $state(true);
 
 	#initialized = false;
+	/** What visitors get. */
+	#savedConfig = $state<UXConfig>(defaultUXConfig);
+	#draft = $state.raw<SettingsDraft>({});
+	#uxConfig = $derived.by<UXConfig>(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars -- left out: not part of the config
+		const { photoStreamAlbumId, ...config } = this.#draft;
+		return { ...this.#savedConfig, ...config };
+	});
+
+	/** The config to show: the saved one, with what the owner is trying out on top. */
+	get uxConfig(): UXConfig {
+		return this.#uxConfig;
+	}
+	/** Sets the saved config. To try something out, use `tryOut`. */
+	set uxConfig(config: UXConfig) {
+		this.#savedConfig = config;
+	}
+
+	get hasDraft() {
+		return Object.keys(this.#draft).length > 0;
+	}
+
+	/**
+	 * The photostream album chosen in the settings. Unlike the rest it has no effect until it is
+	 * saved, since the server picks the visitors' photos; hence not part of `user`.
+	 */
+	get chosenPhotostream() {
+		return this.#draft.photoStreamAlbumId ?? this.user.photoStreamAlbumId;
+	}
+
+	/** Use these settings in this tab, until they are saved or discarded. */
+	tryOut(changes: SettingsDraft) {
+		this.#setDraft({ ...this.#draft, ...changes });
+	}
+
+	discardDraft() {
+		this.#setDraft({});
+	}
+
+	/** Save what is being tried out. Throws on failure, and keeps what wasn't saved. */
+	async saveDraft() {
+		const { photoStreamAlbumId, ...config } = this.#draft;
+		if (Object.keys(config).length > 0) {
+			await this.updateUXConfig(this.uxConfig);
+			this.#setDraft(this.#draft);
+		}
+		if (photoStreamAlbumId !== undefined) {
+			await this.updatePhotostream(photoStreamAlbumId);
+			this.#setDraft(this.#draft);
+		}
+	}
+
+	/** Keeps only what differs from the saved settings. */
+	#setDraft(draft: SettingsDraft) {
+		const saved: SettingsDraft = {
+			...this.#savedConfig,
+			photoStreamAlbumId: this.user.photoStreamAlbumId
+		};
+		this.#draft = Object.fromEntries(
+			Object.entries(draft).filter(([key, value]) => value !== saved[key as keyof SettingsDraft])
+		);
+		if (this.hasDraft) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(this.#draft));
+		else sessionStorage.removeItem(DRAFT_KEY);
+	}
 
 	/** Refresh owner auth + public user + UX config. Never throws. */
 	async refreshAuth() {
@@ -59,10 +136,13 @@ export class AppState {
 			}
 
 			this.isUser = loggedIn;
+			if (loggedIn) this.#setDraft(readDraft());
+			else this.#draft = {};
 		} catch (e) {
 			console.error('refreshAuth failed:', e);
 			this.user = defaultUser;
 			this.uxConfig = defaultUXConfig;
+			this.#draft = {};
 			this.isUser = false;
 		} finally {
 			this.loading = false;
@@ -101,6 +181,7 @@ export class AppState {
 			// is the owner's.
 			const { name, bio, pic } = this.user;
 			this.user = { ...defaultUser, name, bio, pic };
+			this.discardDraft();
 			this.isUser = false;
 		}
 	}
