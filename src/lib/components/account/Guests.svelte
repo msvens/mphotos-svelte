@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Icon, CheckCircle, Clock, Trash } from 'svelte-hero-icons';
-	import { Button, Dialog, IconButton, Select, toast, type SelectOption } from '@msvens/mellow-ui';
+	import { ConfirmDialog, IconButton, Select, toast, type SelectOption } from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import type { Guest } from '$lib/api/types';
@@ -18,7 +18,6 @@
 	let error = $state('');
 	let filter = $state('all');
 	let pendingDelete = $state<Guest | undefined>();
-	let deleting = $state(false);
 
 	let verifiedCount = $derived(guests.filter((g) => g.verified).length);
 	let shown = $derived(
@@ -37,10 +36,10 @@
 		}
 	});
 
+	// ConfirmDialog stays open while this runs, and also after a failure, as it is rethrown.
 	async function confirmDelete() {
 		const target = pendingDelete;
 		if (!target) return;
-		deleting = true;
 		try {
 			await guestsService.deleteGuest(target.guestId);
 			// Drop the row locally: the count header and filter are derived from `guests`, so
@@ -49,10 +48,8 @@
 			pendingDelete = undefined;
 			toast.success(`Deleted ${target.name}`);
 		} catch (e) {
-			console.error('Error deleting guest:', e);
 			toast.error(e instanceof ApiError ? e.message : 'Failed to delete guest');
-		} finally {
-			deleting = false;
+			throw e;
 		}
 	}
 
@@ -141,21 +138,17 @@
 	{/if}
 </div>
 
-<Dialog
-	open={!!pendingDelete}
-	onclose={() => !deleting && (pendingDelete = undefined)}
+<ConfirmDialog
+	open={pendingDelete !== undefined}
 	title={pendingDelete ? `Delete guest "${pendingDelete.name}"?` : ''}
+	confirmLabel="DELETE"
+	busyLabel="DELETING..."
+	cancelLabel="CANCEL"
+	color="error"
+	onconfirm={confirmDelete}
+	oncancel={() => (pendingDelete = undefined)}
 >
 	<p class="text-sm text-gray-900 dark:text-white">
 		This removes {pendingDelete?.name} along with all their comments and likes. It cannot be undone.
 	</p>
-
-	{#snippet actions()}
-		<Button onclick={() => (pendingDelete = undefined)} variant="outlined" disabled={deleting}>
-			CANCEL
-		</Button>
-		<Button onclick={confirmDelete} color="error" disabled={deleting}>
-			{deleting ? 'DELETING...' : 'DELETE'}
-		</Button>
-	{/snippet}
-</Dialog>
+</ConfirmDialog>

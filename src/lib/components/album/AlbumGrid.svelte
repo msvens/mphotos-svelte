@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { Button, toast } from '@msvens/mellow-ui';
+	import { Button, ConfirmDialog, toast } from '@msvens/mellow-ui';
 	import { albumsService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import type { Album } from '$lib/api/types';
 	import AlbumCard from './AlbumCard.svelte';
 	import AlbumAddDialog from './AlbumAddDialog.svelte';
 	import AlbumEditDialog from './AlbumEditDialog.svelte';
-	import AlbumDeleteDialog from './AlbumDeleteDialog.svelte';
 	import { copyAlbumLink } from './albumShare';
 
 	interface AlbumGridProps {
@@ -21,7 +20,6 @@
 
 	let showAdd = $state(false);
 	let showEdit = $state(false);
-	let showDelete = $state(false);
 	let selected = $state<Album | undefined>(undefined);
 
 	async function closeAdd(data?: Partial<Album>) {
@@ -48,15 +46,18 @@
 		}
 	}
 
-	async function closeDelete(album?: Album) {
-		showDelete = false;
-		if (!album) return;
+	let pendingDelete = $state<Album>();
+
+	// ConfirmDialog stays open while this runs, and also after a failure, as it is rethrown.
+	async function confirmDelete() {
+		if (!pendingDelete) return;
 		try {
-			await albumsService.deleteAlbum(album.id);
+			await albumsService.deleteAlbum(pendingDelete.id);
+			pendingDelete = undefined;
 			onChanged?.();
 		} catch (e) {
-			console.error('Error deleting album:', e);
 			toast.error('Failed to delete album');
+			throw e;
 		}
 	}
 
@@ -73,11 +74,6 @@
 	function openEdit(album: Album) {
 		selected = album;
 		showEdit = true;
-	}
-
-	function openDelete(album: Album) {
-		selected = album;
-		showDelete = true;
 	}
 </script>
 
@@ -99,7 +95,7 @@
 		<AlbumCard
 			{album}
 			onEdit={app.isUser ? () => openEdit(album) : undefined}
-			onDelete={app.isUser ? () => openDelete(album) : undefined}
+			onDelete={app.isUser ? () => (pendingDelete = album) : undefined}
 			onShare={app.isUser ? () => shareAlbum(album) : undefined}
 		/>
 	{/each}
@@ -108,5 +104,16 @@
 {#if app.isUser}
 	<AlbumAddDialog open={showAdd} onClose={closeAdd} />
 	<AlbumEditDialog open={showEdit} album={selected} onClose={closeEdit} />
-	<AlbumDeleteDialog open={showDelete} album={selected} onClose={closeDelete} />
+	<ConfirmDialog
+		open={pendingDelete !== undefined}
+		title={pendingDelete ? `Delete album "${pendingDelete.name}"?` : ''}
+		confirmLabel="DELETE"
+		busyLabel="DELETING..."
+		cancelLabel="CANCEL"
+		color="error"
+		onconfirm={confirmDelete}
+		oncancel={() => (pendingDelete = undefined)}
+	>
+		Deleting an album will not remove the associated images.
+	</ConfirmDialog>
 {/if}
