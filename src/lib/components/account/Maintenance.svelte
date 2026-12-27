@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, Dialog, toast } from '@msvens/mellow-ui';
+	import { Button, ConfirmDialog, toast } from '@msvens/mellow-ui';
 	import { photosService } from '$lib/api/services';
 
 	let photoCount = $state(0);
 	let openDeleteDialog = $state(false);
-	let deleting = $state(false);
 
 	onMount(async () => {
 		try {
@@ -16,18 +15,15 @@
 		}
 	});
 
+	// ConfirmDialog stays open while this runs, and also after a failure, as it is rethrown.
 	async function handleDeleteAll() {
-		deleting = true;
 		try {
 			const result = await photosService.deletePhotos(true);
 			toast.success(`Successfully deleted ${result.length} photos`);
 			photoCount = 0;
-			openDeleteDialog = false;
 		} catch (error) {
-			console.error('Error deleting photos:', error);
 			toast.error('Failed to delete photos');
-		} finally {
-			deleting = false;
+			throw error;
 		}
 	}
 </script>
@@ -52,23 +48,18 @@
 		</Button>
 	</div>
 
-	<Dialog
-		open={openDeleteDialog}
-		onclose={() => !deleting && (openDeleteDialog = false)}
+	<ConfirmDialog
+		bind:open={openDeleteDialog}
 		title="Delete All Photos?"
+		confirmLabel="DELETE ALL"
+		busyLabel="DELETING..."
+		cancelLabel="CANCEL"
+		color="error"
+		onconfirm={handleDeleteAll}
 	>
 		<p class="text-sm text-gray-900 dark:text-white">
 			Are you sure you want to delete all <strong>{photoCount}</strong> photos? This will remove all image
 			data from the server and cannot be undone.
 		</p>
-
-		{#snippet actions()}
-			<Button onclick={() => (openDeleteDialog = false)} variant="outlined" disabled={deleting}>
-				CANCEL
-			</Button>
-			<Button onclick={handleDeleteAll} color="error" disabled={deleting}>
-				{deleting ? 'DELETING...' : 'DELETE ALL'}
-			</Button>
-		{/snippet}
-	</Dialog>
+	</ConfirmDialog>
 </div>
