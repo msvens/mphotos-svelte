@@ -12,7 +12,4 @@
 	let bottomRem = $derived((spacing.bottom ?? 8) * 0.25);
 </script>
 
-<hr
-	class="border-gray-200 dark:border-gray-700 {cls}"
-	style="margin-top: {topRem}rem; margin-bottom: {bottomRem}rem"
-/>
+<hr class="border-line {cls}" style="margin-top: {topRem}rem; margin-bottom: {bottomRem}rem" />

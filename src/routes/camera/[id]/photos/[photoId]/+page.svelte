@@ -50,10 +50,10 @@
 
 {#if camerasLoading || (camera && photosLoading)}
 	<div class="flex h-[80vh] items-center justify-center">
-		<div class="text-gray-400">Loading photos...</div>
+		<div class="text-fg-muted">Loading photos...</div>
 	</div>
 {:else if !camera}
-	<div class="py-12 text-center text-gray-400">Camera not found</div>
+	<div class="py-12 text-center text-fg-muted">Camera not found</div>
 {:else}
 	<!-- PhotoDeck owns the empty-list and unknown-id states (the latter links back to the grid). -->
 	<PhotoDeck

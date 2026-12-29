@@ -42,7 +42,7 @@
 		<TextField label="Full name (optional)" bind:value={fullName} />
 		<TextField label="About you (optional)" bind:value={description} />
 		{#if error}
-			<p class="text-sm text-red-500">{error}</p>
+			<p class="text-sm text-danger-text">{error}</p>
 		{/if}
 	</div>
 

@@ -35,12 +35,12 @@
 					class="h-16 w-16 rounded-full object-cover sm:h-32 sm:w-32"
 				/>
 			{:else}
-				<ProfileIcon class="h-16 w-16 text-gray-400 dark:text-gray-500 sm:h-32 sm:w-32" />
+				<ProfileIcon class="h-16 w-16 text-fg-muted sm:h-32 sm:w-32" />
 			{/if}
 		</div>
 		<div class="text-left">
 			<h2 class="mb-3 text-lg font-semibold">{app.user.name}</h2>
-			<p class="text-sm text-gray-600 dark:text-gray-300">{app.user.bio}</p>
+			<p class="text-sm text-fg-muted">{app.user.bio}</p>
 		</div>
 		{#if app.isUser && showAccount}
 			<div class="flex items-center">

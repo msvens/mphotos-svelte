@@ -40,9 +40,9 @@ function state(overrides: Partial<AppState>): AppState {
 }
 
 describe('account page gating', () => {
-	it('shows a loading spinner while loading', () => {
+	it('shows a loading line while loading', () => {
 		renderWithApp(Account, { state: state({ loading: true }) });
-		expect(screen.getByText('Loading...')).toBeInTheDocument();
+		expect(screen.getByText('Loading…')).toBeInTheDocument();
 	});
 
 	it('shows the Login view when logged out', async () => {

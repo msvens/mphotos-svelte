@@ -30,13 +30,13 @@
 
 {#if loading}
 	<div class="flex min-h-[calc(100vh-200px)] items-center justify-center">
-		<div class="animate-pulse text-gray-400">Loading...</div>
+		<div class="animate-pulse text-fg-muted">Loading...</div>
 	</div>
 {:else}
 	<div class="mx-auto max-w-[1024px]">
 		<h1 class="mb-6 text-2xl font-light">Photo Albums</h1>
 		{#if albums.length === 0 && !app.isUser}
-			<div class="py-12 text-center text-gray-400">No albums yet</div>
+			<div class="py-12 text-center text-fg-muted">No albums yet</div>
 		{:else}
 			<AlbumGrid {albums} onChanged={fetchAlbums} />
 		{/if}

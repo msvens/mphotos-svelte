@@ -81,7 +81,7 @@
 
 {#if registered}
 	<Dialog open onclose={() => onClose()} title="Check your email">
-		<div class="space-y-3 text-gray-900 dark:text-gray-100">
+		<div class="space-y-3 text-fg">
 			<p>Thanks for signing up, {registered.name}!</p>
 			<p>
 				We've sent a verification link to <strong>{registered.email}</strong>. Click it to activate
@@ -97,16 +97,16 @@
 	<Dialog open onclose={() => onClose()} title={mode === 'login' ? 'Log in' : 'Sign up'}>
 		<div class="space-y-4">
 			{#if mode === 'login'}
-				<p class="text-sm text-gray-600 dark:text-gray-400">
+				<p class="text-sm text-fg-muted">
 					Enter your email and we'll send you a 6-digit login code.
 				</p>
 				<TextField label="Email" type="email" bind:value={email} disabled={codeSent} />
 				{#if codeSent}
-					<p class="text-sm text-gray-600 dark:text-gray-400">{loginMessage}</p>
+					<p class="text-sm text-fg-muted">{loginMessage}</p>
 					<TextField label="6-digit code" bind:value={code} inputmode="numeric" maxlength={6} />
 				{/if}
 			{:else}
-				<p class="text-sm text-gray-600 dark:text-gray-400">
+				<p class="text-sm text-fg-muted">
 					Register to like and comment on photos. We'll email a link to verify your address.
 				</p>
 				<TextField label="Email" type="email" bind:value={email} />
@@ -116,7 +116,7 @@
 			{/if}
 
 			{#if error}
-				<p class="text-sm text-red-500">{error}</p>
+				<p class="text-sm text-danger-text">{error}</p>
 			{/if}
 
 			<!-- Pulled left by its padding, so the text lines up with the fields. -->

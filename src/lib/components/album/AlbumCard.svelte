@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Pencil, Trash, Share } from 'svelte-hero-icons';
-	import { IconButton } from '@msvens/mellow-ui';
+	import { Card, IconButton } from '@msvens/mellow-ui';
 	import type { Album } from '$lib/api/types';
 
 	interface AlbumCardProps {
@@ -29,10 +29,10 @@
 	}
 </script>
 
-<div class="overflow-hidden rounded bg-white dark:bg-gray-800">
+<Card class="overflow-hidden p-0">
 	<a
 		{href}
-		class="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+		class="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-focus-color)"
 	>
 		<img
 			src={imgSrc}
@@ -41,8 +41,8 @@
 			class="h-48 w-full object-cover transition-opacity hover:opacity-90"
 		/>
 		<div class="p-4">
-			<h3 class="mb-1 text-lg font-medium text-gray-900 dark:text-white">{album.name}</h3>
-			<p class="text-sm text-gray-600 dark:text-gray-400">{album.description}</p>
+			<h3 class="mb-1 text-lg font-medium text-fg">{album.name}</h3>
+			<p class="text-sm text-fg-muted">{album.description}</p>
 		</div>
 	</a>
 	{#if onEdit || onDelete || onShare}
@@ -76,4 +76,4 @@
 			{/if}
 		</div>
 	{/if}
-</div>
+</Card>

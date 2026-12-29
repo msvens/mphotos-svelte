@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Icon, CheckCircle, Clock, Trash } from 'svelte-hero-icons';
-	import { ConfirmDialog, IconButton, Select, toast, type SelectOption } from '@msvens/mellow-ui';
+	import {
+		ConfirmDialog,
+		IconButton,
+		Notice,
+		Select,
+		type SelectOption,
+		toast
+	} from '@msvens/mellow-ui';
 	import { guestsService } from '$lib/api/services';
 	import { ApiError } from '$lib/api/client';
 	import type { Guest } from '$lib/api/types';
@@ -66,18 +73,14 @@
 	<h1 class="mb-4 text-2xl font-light">Guests</h1>
 
 	{#if loading}
-		<div class="flex justify-center py-8">
-			<div
-				class="h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900 dark:border-white"
-			></div>
-		</div>
+		<Notice variant="line" class="py-8">Loading…</Notice>
 	{:else if error}
-		<p class="text-sm text-red-600 dark:text-red-400">{error}</p>
+		<p class="text-sm text-danger-text">{error}</p>
 	{:else if guests.length === 0}
-		<p class="text-sm text-gray-600 dark:text-gray-400">No guests yet.</p>
+		<p class="text-sm text-fg-muted">No guests yet.</p>
 	{:else}
 		<div class="flex flex-wrap items-center justify-between gap-4">
-			<p class="text-sm text-gray-600 dark:text-gray-400">
+			<p class="text-sm text-fg-muted">
 				{guests.length}
 				{guests.length === 1 ? 'guest' : 'guests'} · {verifiedCount} verified{filter !== 'all'
 					? ` · showing ${shown.length}`
@@ -87,9 +90,9 @@
 		</div>
 
 		{#if shown.length === 0}
-			<p class="text-sm text-gray-600 dark:text-gray-400">No matching guests.</p>
+			<p class="text-sm text-fg-muted">No matching guests.</p>
 		{:else}
-			<ul class="divide-y divide-gray-200 dark:divide-gray-700">
+			<ul class="divide-y divide-line">
 				{#each shown as guest (guest.guestId)}
 					<li class="flex items-start gap-3 py-3">
 						<!-- Fixed box: GuestAvatar renders nothing when the guest has no avatar. -->
@@ -104,26 +107,22 @@
 						</div>
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-x-2">
-								<span class="text-sm font-medium text-gray-900 dark:text-white">{guest.name}</span>
+								<span class="text-sm font-medium text-fg">{guest.name}</span>
 								{#if guest.verified}
-									<span
-										class="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400"
-									>
+									<span class="inline-flex items-center gap-1 text-xs text-success-text">
 										<Icon src={CheckCircle} class="h-4 w-4" />Verified
 									</span>
 								{:else}
-									<span
-										class="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400"
-									>
+									<span class="inline-flex items-center gap-1 text-xs text-fg-muted">
 										<Icon src={Clock} class="h-4 w-4" />Pending
 									</span>
 								{/if}
 							</div>
 							{#if guest.fullName}
-								<div class="text-sm text-gray-600 dark:text-gray-400">{guest.fullName}</div>
+								<div class="text-sm text-fg-muted">{guest.fullName}</div>
 							{/if}
-							<div class="text-sm break-all text-gray-600 dark:text-gray-400">{guest.email}</div>
-							<div class="text-xs text-gray-500 dark:text-gray-500">{dateLabel(guest)}</div>
+							<div class="text-sm break-all text-fg-muted">{guest.email}</div>
+							<div class="text-xs text-fg-muted">{dateLabel(guest)}</div>
 						</div>
 						<IconButton
 							icon={Trash}
@@ -148,7 +147,7 @@
 	onconfirm={confirmDelete}
 	oncancel={() => (pendingDelete = undefined)}
 >
-	<p class="text-sm text-gray-900 dark:text-white">
+	<p class="text-sm text-fg">
 		This removes {pendingDelete?.name} along with all their comments and likes. It cannot be undone.
 	</p>
 </ConfirmDialog>

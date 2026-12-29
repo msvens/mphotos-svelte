@@ -139,16 +139,17 @@
 </script>
 
 <div class="flex items-center gap-1">
+	<!-- The red of a liked heart is the heart's own, the same in every theme. -->
 	<IconButton
 		title={likesPhoto ? 'Unlike photo' : 'Like photo'}
 		tooltipPlacement="top"
 		onclick={handleLikeClick}
 		disabled={isLoading}
-		class="-ml-2 {likesPhoto ? 'text-[#b5043c]' : 'text-gray-900 dark:text-white'}"
+		class="-ml-2 {likesPhoto ? 'text-[#b5043c]' : 'text-fg'}"
 	>
 		<Icon src={Heart} solid={likesPhoto} class="h-6 w-6" aria-hidden="true" />
 	</IconButton>
-	<span class="text-sm text-gray-900 dark:text-white">{likesText}</span>
+	<span class="text-sm text-fg">{likesText}</span>
 </div>
 
 {#if showSignIn}

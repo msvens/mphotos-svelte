@@ -70,6 +70,7 @@
 	);
 
 	let cs = $derived(colorScheme(app.uxConfig.photoBackgroundColor));
+	// Fixed on purpose: the controls sit on the photo background chosen in UX Config, not the theme's.
 	let controlClass = $derived(cs.color === '#ffffff' ? 'text-white' : 'text-gray-900');
 	let hasVerticalControls = $derived(app.uxConfig.photoBorders !== 'none');
 	let tooltipSide = $derived<TooltipPlacement>(hasVerticalControls ? 'bottom-right' : 'bottom');
@@ -155,6 +156,7 @@
 <!-- Crop/rotate is photo-only (the server rejects video edits). The deck hides the button, but the
      route is still reachable by url, so guard here once for all the crop routes. -->
 {#if photo.kind === 'video'}
+	<!-- Black like the crop screen around it, in every theme. -->
 	<div
 		class="flex min-h-[calc(100dvh-var(--nav-height))] flex-col items-center justify-center gap-3 bg-black"
 	>

@@ -46,11 +46,11 @@
 
 {#if loading}
 	<div class="flex h-[80vh] items-center justify-center">
-		<div class="text-gray-400">Loading photos...</div>
+		<div class="text-fg-muted">Loading photos...</div>
 	</div>
 {:else if error}
 	<div class="flex h-[80vh] items-center justify-center">
-		<div class="text-red-400">Failed to fetch photos</div>
+		<div class="text-danger-text">Failed to fetch photos</div>
 	</div>
 {:else}
 	<PhotoDeck

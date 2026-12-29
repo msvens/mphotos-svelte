@@ -17,7 +17,7 @@
 <div class="space-y-8">
 	<div class="text-center">
 		<h1 class="mb-4 text-2xl font-light">Logout</h1>
-		<p class="text-gray-600 dark:text-gray-400">
+		<p class="text-fg-muted">
 			Log out {app.user.name}. By logging out you will no longer be able to upload pictures, etc.
 		</p>
 	</div>

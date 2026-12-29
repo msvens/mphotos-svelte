@@ -25,8 +25,8 @@
 
 <div class="flex min-h-[calc(100vh-200px)] items-center justify-center">
 	{#if loading}
-		<div class="animate-pulse text-gray-400">Loading...</div>
+		<div class="animate-pulse text-fg-muted">Loading...</div>
 	{:else}
-		<div class="text-gray-400">No cameras available</div>
+		<div class="text-fg-muted">No cameras available</div>
 	{/if}
 </div>

@@ -28,15 +28,15 @@
 <Section>
 	{#if app.loading || photoState.loading}
 		<div class="flex h-[50vh] items-center justify-center">
-			<div class="animate-pulse text-gray-400">Loading photos...</div>
+			<div class="animate-pulse text-fg-muted">Loading photos...</div>
 		</div>
 	{:else if photoState.error}
 		<div class="flex h-[50vh] items-center justify-center">
-			<div class="text-red-500">{photoState.error}</div>
+			<div class="text-danger-text">{photoState.error}</div>
 		</div>
 	{:else}
 		<div class="flex h-[50vh] items-center justify-center">
-			<div class="text-gray-400">No photos available</div>
+			<div class="text-fg-muted">No photos available</div>
 		</div>
 	{/if}
 </Section>

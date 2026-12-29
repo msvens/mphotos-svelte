@@ -139,9 +139,7 @@
 
 	{#snippet actions()}
 		{#if confirmingDiscard}
-			<span class="mr-auto self-center text-sm text-gray-900 dark:text-white">
-				Discard unsaved changes?
-			</span>
+			<span class="mr-auto self-center text-sm text-fg"> Discard unsaved changes? </span>
 			<Button variant="text" onclick={() => (confirmingDiscard = false)}>KEEP EDITING</Button>
 			<Button variant="contained" color="error" onclick={() => onClose()}>DISCARD</Button>
 		{:else}

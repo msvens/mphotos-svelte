@@ -112,28 +112,28 @@
 
 <div class="mx-auto max-w-[720px] space-y-6">
 	{#if verifying}
-		<p class="text-gray-600 dark:text-gray-400">Verifying…</p>
+		<p class="text-fg-muted">Verifying…</p>
 	{:else if app.isGuest && app.guest}
 		<h1 class="text-2xl font-light">
 			{justVerified
 				? `Thank you for verifying, ${app.guest.name}!`
 				: `Welcome back, ${app.guest.name}!`}
 		</h1>
-		<div class="space-y-1 text-gray-900 dark:text-white">
+		<div class="space-y-1 text-fg">
 			<p>You are signed in as <strong>{app.guest.name}</strong> ({app.guest.email}).</p>
 			{#if app.guest.fullName}
-				<p class="text-sm text-gray-600 dark:text-gray-400">{app.guest.fullName}</p>
+				<p class="text-sm text-fg-muted">{app.guest.fullName}</p>
 			{/if}
 			{#if app.guest.description}
-				<p class="text-sm text-gray-600 dark:text-gray-400">{app.guest.description}</p>
+				<p class="text-sm text-fg-muted">{app.guest.description}</p>
 			{/if}
 		</div>
-		<p class="text-sm text-gray-600 dark:text-gray-400">
+		<p class="text-sm text-fg-muted">
 			You can <Link href="/photo" color="fg" underline="always">like and comment on photos</Link>.
 		</p>
 
-		<div class="space-y-4 border-t border-gray-200 pt-6 dark:border-gray-700">
-			<h3 class="text-lg font-medium text-gray-900 dark:text-white">Manage your guest account</h3>
+		<div class="space-y-4 border-t border-line pt-6">
+			<h3 class="text-lg font-medium text-fg">Manage your guest account</h3>
 
 			<div class="flex items-center gap-4">
 				<GuestAvatar
@@ -167,9 +167,9 @@
 			</div>
 		</div>
 
-		<div class="space-y-4 border-t border-gray-200 pt-6 dark:border-gray-700">
-			<h3 class="text-lg font-medium text-gray-900 dark:text-white">Delete account</h3>
-			<p class="text-sm text-gray-600 dark:text-gray-400">
+		<div class="space-y-4 border-t border-line pt-6">
+			<h3 class="text-lg font-medium text-fg">Delete account</h3>
+			<p class="text-sm text-fg-muted">
 				Removes your account along with all your comments and likes. This cannot be undone.
 			</p>
 			<Button onclick={() => (showDelete = true)} variant="outlined" color="error">
@@ -179,12 +179,12 @@
 	{:else}
 		<h1 class="text-2xl font-light">Guest access</h1>
 		{#if verifyFailed}
-			<p class="text-sm text-red-500">
+			<p class="text-sm text-danger-text">
 				That verification link is invalid or has expired. Sign up again, or log in if your account
 				is already verified.
 			</p>
 		{/if}
-		<p class="text-gray-900 dark:text-white">
+		<p class="text-fg">
 			Sign in to like and comment on photos. Returning guests log in with a code we email; new
 			guests register with a nickname and email.
 		</p>
@@ -205,7 +205,7 @@
 	onclose={() => !deleting && (showDelete = false)}
 	title="Delete your account?"
 >
-	<p class="text-sm text-gray-900 dark:text-white">
+	<p class="text-sm text-fg">
 		This removes your account along with all your comments and likes. It cannot be undone.
 	</p>
 
