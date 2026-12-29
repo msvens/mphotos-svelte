@@ -59,22 +59,20 @@
 
 <Dialog {open} onclose={onClose} size="lg" title="Update Camera">
 	<div class="space-y-4">
-		<p class="text-sm text-gray-600 dark:text-gray-400">Update Camera Spec</p>
+		<p class="text-sm text-fg-muted">Update Camera Spec</p>
 
 		<div class="space-y-3">
 			{#each READ_ONLY as key (key)}
-				<div
-					class="grid grid-cols-[160px_1fr] items-center gap-4 border-b border-gray-200 py-2 dark:border-gray-700"
-				>
-					<span class="text-sm text-gray-600 dark:text-gray-400">{displayName(key)}</span>
-					<span class="text-sm text-gray-900 dark:text-white">{formData[key]}</span>
+				<div class="grid grid-cols-[160px_1fr] items-center gap-4 border-b border-line py-2">
+					<span class="text-sm text-fg-muted">{displayName(key)}</span>
+					<span class="text-sm text-fg">{formData[key]}</span>
 				</div>
 			{/each}
 		</div>
 
 		<div class="max-h-96 space-y-3 overflow-y-auto">
 			{#each editableFields as key (key)}
-				<div class="border-b border-gray-200 py-2 dark:border-gray-700">
+				<div class="border-b border-line py-2">
 					{#if typeof formData[key] === 'boolean'}
 						<Select
 							label={displayName(key)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Notice } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import PageSpacing from '$lib/components/layout/PageSpacing.svelte';
 	import SideMenu, { type SideMenuItem } from '$lib/components/layout/SideMenu.svelte';
@@ -38,12 +39,7 @@
 
 {#if app.loading}
 	<div class="flex min-h-[calc(100vh-200px)] items-center justify-center">
-		<div class="text-center">
-			<div
-				class="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900 dark:border-white"
-			></div>
-			<p class="text-gray-600 dark:text-gray-400">Loading...</p>
-		</div>
+		<Notice variant="line">Loading…</Notice>
 	</div>
 {:else if !app.isUser}
 	<Login />
@@ -70,7 +66,7 @@
 				{@const label = menuItems.find((m) => m.id === active)?.name ?? active}
 				<div class="space-y-4">
 					<h1 class="text-2xl font-light">{label}</h1>
-					<p class="text-gray-600 dark:text-gray-400">This section has not been migrated yet.</p>
+					<p class="text-fg-muted">This section has not been migrated yet.</p>
 				</div>
 			{/if}
 		</div>

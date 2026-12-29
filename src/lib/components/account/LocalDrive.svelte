@@ -243,17 +243,17 @@
 
 <div class="space-y-6">
 	<div class="space-y-4">
-		<h3 class="text-lg font-medium text-gray-900 dark:text-white">
+		<h3 class="text-lg font-medium text-fg">
 			{videoEnabled ? 'Upload Photos & Videos' : 'Upload Photos'}
 		</h3>
-		<p class="text-sm text-gray-600 dark:text-gray-400">
+		<p class="text-sm text-fg-muted">
 			Choose photos, or a whole folder, to upload — JPEG, PNG, GIF, TIFF or BMP. Each file is
 			checked against the service first (matched by content), so only new files are uploaded.
 			Non-JPEG files are converted to JPEG on the server, and animated GIFs are saved as a single
 			still frame.
 		</p>
 		{#if videoEnabled}
-			<p class="text-sm text-gray-600 dark:text-gray-400">
+			<p class="text-sm text-fg-muted">
 				Videos (MP4, MOV or AVI) are transcoded on the server, which can take a few minutes each.
 				HDR video isn't supported.
 			</p>
@@ -295,37 +295,33 @@
 >
 	{#if phase?.kind === 'checking'}
 		<div class="space-y-2">
-			<p class="text-sm text-gray-900 dark:text-white">
+			<p class="text-sm text-fg">
 				Looking for new files: {phase.current} of {phase.total}
 			</p>
-			<p class="truncate text-xs text-gray-600 dark:text-gray-400">{phase.fileName}</p>
-			<div class="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+			<p class="truncate text-xs text-fg-muted">{phase.fileName}</p>
+			<div class="h-2 w-full overflow-hidden rounded-full bg-line">
 				<div
-					class="h-full bg-blue-500 transition-all"
+					class="h-full bg-accent transition-all"
 					style="width: {phase.totalBytes ? (phase.bytes / phase.totalBytes) * 100 : 100}%"
 				></div>
 			</div>
 		</div>
 	{:else if phase?.kind === 'uploading'}
 		<div class="space-y-2">
-			<p class="text-sm text-gray-900 dark:text-white">
+			<p class="text-sm text-fg">
 				{phase.transcoding ? 'Transcoding' : 'Uploading'}
 				{phase.current} of {phase.total} new {phase.total === 1 ? 'file' : 'files'}
 			</p>
-			<p class="truncate text-xs text-gray-600 dark:text-gray-400">{phase.fileName}</p>
-			<div class="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+			<p class="truncate text-xs text-fg-muted">{phase.fileName}</p>
+			<div class="h-2 w-full overflow-hidden rounded-full bg-line">
 				<div
-					class="h-full bg-blue-500 transition-all"
+					class="h-full bg-accent transition-all"
 					style="width: {((phase.current - 1) / phase.total) * 100}%"
 				></div>
 			</div>
 		</div>
 	{:else if phase?.kind === 'done'}
-		<p
-			class="text-sm {phase.failed
-				? 'text-red-700 dark:text-red-400'
-				: 'text-gray-900 dark:text-white'}"
-		>
+		<p class="text-sm {phase.failed ? 'text-danger-text' : 'text-fg'}">
 			{phase.message}
 		</p>
 	{/if}

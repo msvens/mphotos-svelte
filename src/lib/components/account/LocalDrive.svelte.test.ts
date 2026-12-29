@@ -283,7 +283,9 @@ describe('LocalDrive', () => {
 
 			await pickFiles(container, [jpeg('a.jpg'), jpeg('b.jpg')]);
 			expect(await finalMessage()).toBe('Uploaded 1 of 2 new photos, failed 1.');
-			expect(screen.getByText('Uploaded 1 of 2 new photos, failed 1.')).toHaveClass('text-red-700');
+			expect(screen.getByText('Uploaded 1 of 2 new photos, failed 1.')).toHaveClass(
+				'text-danger-text'
+			);
 		});
 
 		it('refreshes the photo list after a successful upload', async () => {

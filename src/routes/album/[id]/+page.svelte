@@ -125,7 +125,7 @@
 </script>
 
 <!-- Owner-only per-tile controls: reorder + set-as-cover. Declared out here so the overlay
-     (and its dark bar) is never rendered for guests. -->
+     (and its dark bar) is never rendered for guests. White on the photo, in every theme. -->
 {#snippet ownerOverlay({ photo }: PhotoItem, index: number)}
 	<div class="flex items-center gap-1">
 		<IconButton
@@ -159,10 +159,10 @@
 
 {#if loading}
 	<div class="flex min-h-[calc(100vh-200px)] items-center justify-center">
-		<div class="animate-pulse text-gray-400">Loading...</div>
+		<div class="animate-pulse text-fg-muted">Loading...</div>
 	</div>
 {:else if notFound || !album}
-	<div class="py-12 text-center text-gray-400">Album not found</div>
+	<div class="py-12 text-center text-fg-muted">Album not found</div>
 {:else}
 	<div class="mx-auto max-w-[1024px]">
 		<div class="mb-6 flex items-center justify-between gap-4">
@@ -179,9 +179,9 @@
 			{/if}
 		</div>
 		{#if locked}
-			<div class="py-12 text-center text-gray-400">This album is private</div>
+			<div class="py-12 text-center text-fg-muted">This album is private</div>
 		{:else if photos.length === 0}
-			<div class="py-12 text-center text-gray-400">Add photos to this album</div>
+			<div class="py-12 text-center text-fg-muted">Add photos to this album</div>
 		{:else}
 			<PhotoGrid
 				photos={toPhotoItems(photos, `/album/${album.id}`, codeQuery)}

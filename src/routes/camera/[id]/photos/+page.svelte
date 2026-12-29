@@ -49,15 +49,15 @@
 
 {#if camerasLoading || (camera && photosLoading)}
 	<div class="flex min-h-[calc(100vh-200px)] items-center justify-center">
-		<div class="animate-pulse text-gray-400">Loading...</div>
+		<div class="animate-pulse text-fg-muted">Loading...</div>
 	</div>
 {:else if !camera}
-	<div class="py-12 text-center text-gray-400">Camera not found</div>
+	<div class="py-12 text-center text-fg-muted">Camera not found</div>
 {:else}
 	<div class="mx-auto max-w-[1024px]">
 		<h1 class="mb-6 text-2xl font-light">{camera.model} Photos</h1>
 		{#if photos.length === 0}
-			<div class="py-12 text-center text-gray-400">No photos found for this camera</div>
+			<div class="py-12 text-center text-fg-muted">No photos found for this camera</div>
 		{:else}
 			<PhotoGrid
 				photos={toPhotoItems(photos, `/camera/${page.params.id}/photos`)}

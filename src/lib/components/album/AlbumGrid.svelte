@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, ConfirmDialog, toast } from '@msvens/mellow-ui';
+	import { Button, Card, ConfirmDialog, toast } from '@msvens/mellow-ui';
 	import { albumsService } from '$lib/api/services';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import type { Album } from '$lib/api/types';
@@ -79,17 +79,17 @@
 
 <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
 	{#if app.isUser}
-		<div class="flex flex-col overflow-hidden rounded bg-white dark:bg-gray-800">
+		<Card class="flex flex-col overflow-hidden p-0">
 			<img src="/photo-album.jpg" alt="Add album" class="h-48 w-full object-cover" />
 			<div class="flex flex-grow flex-col justify-between p-4">
-				<p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+				<p class="mb-4 text-sm text-fg-muted">
 					Create a new Photo album. Afterwards you can add photos to it from the photo view.
 				</p>
 				<div>
 					<Button variant="text" onclick={() => (showAdd = true)}>ADD ALBUM</Button>
 				</div>
 			</div>
-		</div>
+		</Card>
 	{/if}
 	{#each albums as album (album.id)}
 		<AlbumCard

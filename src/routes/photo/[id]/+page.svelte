@@ -24,11 +24,11 @@
 
 {#if app.loading || photoState.loading}
 	<div class="flex h-[80vh] items-center justify-center">
-		<div class="text-gray-400">Loading photos...</div>
+		<div class="text-fg-muted">Loading photos...</div>
 	</div>
 {:else if photoState.error}
 	<div class="flex h-[80vh] items-center justify-center">
-		<div class="text-red-400">{photoState.error}</div>
+		<div class="text-danger-text">{photoState.error}</div>
 	</div>
 {:else}
 	<PhotoDeck

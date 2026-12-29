@@ -91,10 +91,10 @@
 </script>
 
 <div
-	class="mt-6 flex items-center space-x-2 rounded border border-gray-300 p-1 dark:border-gray-600"
+	class="mt-6 flex items-center space-x-2 rounded-field border-(length:--ui-border-width) border-(--ui-field-border) p-1"
 >
 	<textarea
-		class="flex-1 resize-none bg-transparent px-1 py-1 text-sm text-gray-900 placeholder-gray-500 outline-none dark:text-white dark:placeholder-gray-400"
+		class="flex-1 resize-none bg-transparent px-1 py-1 text-sm text-fg placeholder-fg-muted outline-none"
 		placeholder="Add comment..."
 		aria-label="Add comment..."
 		bind:value={newComment}
@@ -111,22 +111,22 @@
 
 <div class="mt-4 space-y-4">
 	{#if isLoadingComments}
-		<div class="text-sm text-gray-400">Loading comments...</div>
+		<div class="text-sm text-fg-muted">Loading comments...</div>
 	{:else if comments.length === 0}
-		<div class="text-sm text-gray-400">No comments yet. Be the first to comment!</div>
+		<div class="text-sm text-fg-muted">No comments yet. Be the first to comment!</div>
 	{:else}
 		{#snippet commentBody(comment: PhotoComment)}
 			<!-- Author is the anchor (medium/primary); date + bio recede below it, each on its
 			     own line so a long bio wraps instead of truncating. -->
 			<div class="text-sm">
-				<span class="font-medium text-gray-900 dark:text-white">{comment.name}</span><span
-					class="text-gray-500 dark:text-gray-500">, {formatDate(comment.time)}</span
+				<span class="font-medium text-fg">{comment.name}</span><span class="text-fg-muted"
+					>, {formatDate(comment.time)}</span
 				>
 			</div>
 			{#if comment.description}
-				<div class="text-xs text-gray-500 dark:text-gray-500">{comment.description}</div>
+				<div class="text-xs text-fg-muted">{comment.description}</div>
 			{/if}
-			<div class="mt-0.5 text-sm text-gray-800 dark:text-gray-200">{comment.body}</div>
+			<div class="mt-0.5 text-sm text-fg">{comment.body}</div>
 		{/snippet}
 		{#each comments as comment (comment.id)}
 			<!-- Avatar only when the author set one: an avatar-less comment renders exactly as

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
 
-	let { class: cls = 'text-gray-400', ...rest }: SVGAttributes<SVGSVGElement> = $props();
+	let { class: cls = 'text-fg-muted', ...rest }: SVGAttributes<SVGSVGElement> = $props();
 </script>
 
 <svg

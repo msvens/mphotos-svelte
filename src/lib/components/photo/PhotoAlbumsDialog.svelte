@@ -97,7 +97,7 @@
 			onchange={onAlbumChange}
 			placeholder="Select albums..."
 		/>
-		<p class="text-xs text-gray-600 dark:text-gray-400" aria-live="polite">
+		<p class="text-xs text-fg-muted" aria-live="polite">
 			{pendingSaves > 0 ? 'Saving…' : changed ? 'Saved' : 'Changes are saved as you pick.'}
 		</p>
 	</div>

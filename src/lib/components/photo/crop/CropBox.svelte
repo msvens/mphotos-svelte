@@ -153,6 +153,7 @@
 		{@attach drawDrag}
 	/>
 
+	<!-- Fixed on purpose: the dimming, handles and ants are drawn over the photo, not the page. -->
 	{#if crop}
 		<div
 			class="marching absolute box-border cursor-move touch-none shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]"

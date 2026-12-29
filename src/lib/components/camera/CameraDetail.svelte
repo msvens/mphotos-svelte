@@ -30,7 +30,7 @@
 
 <div class="space-y-6">
 	<div class="flex justify-center">
-		<img src={imageUrl} alt={camera.model} class="h-auto max-h-96 max-w-full rounded-lg" />
+		<img src={imageUrl} alt={camera.model} class="h-auto max-h-96 max-w-full rounded-box" />
 	</div>
 
 	<div class="flex justify-center">
@@ -52,9 +52,9 @@
 		<table class="w-full text-sm">
 			<tbody>
 				{#each specs as spec (spec.key)}
-					<tr class="border-b border-gray-200 dark:border-gray-700">
-						<td class="py-2 pr-4 text-gray-600 dark:text-gray-400">{spec.displayName}</td>
-						<td class="py-2 text-gray-900 dark:text-white">{spec.value}</td>
+					<tr class="border-b border-line">
+						<td class="py-2 pr-4 text-fg-muted">{spec.displayName}</td>
+						<td class="py-2 text-fg">{spec.value}</td>
 					</tr>
 				{/each}
 			</tbody>

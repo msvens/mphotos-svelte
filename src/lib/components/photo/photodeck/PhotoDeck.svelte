@@ -90,6 +90,7 @@
 	let showEditDialog = $state(false);
 
 	let cs = $derived(colorScheme(app.uxConfig.photoBackgroundColor));
+	// Fixed on purpose: the controls sit on the photo background chosen in UX Config, not the theme's.
 	let controlClass = $derived(cs.color === '#ffffff' ? 'text-white' : 'text-gray-900');
 	let isInPhotostream = $derived(photoState.streamIds.has(currentPhoto?.id ?? ''));
 	let isVideo = $derived(currentPhoto?.kind === 'video');
@@ -271,11 +272,11 @@
 
 {#if photos.length === 0}
 	<div class="flex h-[80vh] items-center justify-center">
-		<div class="text-gray-400">No photos available</div>
+		<div class="text-fg-muted">No photos available</div>
 	</div>
 {:else if !currentPhoto}
 	<div class="flex h-[80vh] flex-col items-center justify-center gap-3">
-		<div class="text-gray-400">Photo not found.</div>
+		<div class="text-fg-muted">Photo not found.</div>
 		<Link href={backHref} underline="always">Back to photos</Link>
 	</div>
 {:else if showOverlay}
@@ -444,10 +445,10 @@
 					</div>
 
 					<div class="space-y-3">
-						<h3 class="text-sm font-bold text-gray-900 dark:text-white">
+						<h3 class="text-sm font-bold text-fg">
 							{currentPhoto.title || 'Untitled'}
 						</h3>
-						<div class="space-y-1 text-sm text-gray-900 dark:text-white">
+						<div class="space-y-1 text-sm text-fg">
 							{#if currentPhoto.originalDate}
 								<div>Taken on {formatDate(currentPhoto.originalDate)}.</div>
 							{/if}

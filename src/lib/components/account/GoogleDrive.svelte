@@ -177,8 +177,8 @@
 
 <div class="max-w-xl space-y-6">
 	<div class="space-y-3">
-		<h3 class="text-lg font-medium text-gray-900 dark:text-white">Google Drive</h3>
-		<p class="text-sm text-gray-600 dark:text-gray-400">
+		<h3 class="text-lg font-medium text-fg">Google Drive</h3>
+		<p class="text-sm text-fg-muted">
 			Connected: <strong
 				>{authenticated === null ? 'checking…' : authenticated ? 'yes' : 'no'}</strong
 			>
@@ -191,7 +191,7 @@
 	<div class="space-y-3">
 		<TextField label="Drive folder name" bind:value={folderName} disabled={!authenticated} />
 		{#if folderId}
-			<p class="text-xs text-gray-600 dark:text-gray-400">Folder id: {folderId}</p>
+			<p class="text-xs text-fg-muted">Folder id: {folderId}</p>
 		{/if}
 		<Button onclick={handleSetFolder} disabled={!authenticated || settingFolder || !folderName}>
 			{settingFolder ? 'SAVING...' : 'SET FOLDER'}
@@ -202,7 +202,7 @@
 		<Button onclick={handleOpenDownload} disabled={!authenticated || !folderId}>
 			IMPORT FROM DRIVE
 		</Button>
-		<p class="text-sm text-gray-600 dark:text-gray-400">
+		<p class="text-sm text-fg-muted">
 			{videoEnabled
 				? 'Photos and videos in the folder are imported. Videos are transcoded on the server, which can take a few minutes each.'
 				: 'Photos in the folder are imported; videos are skipped (video support is not enabled on the server).'}
@@ -219,39 +219,39 @@
 		<div class="space-y-4">
 			{#if imageJob}
 				<div class="space-y-2">
-					<p class="text-sm text-gray-900 dark:text-white">
+					<p class="text-sm text-fg">
 						Images: processing {imageJob.numProcessed} of {imageJob.numFiles}
 					</p>
-					<div class="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-						<div class="h-full bg-blue-500 transition-all" style="width: {imageJob.percent}%"></div>
+					<div class="h-2 w-full overflow-hidden rounded-full bg-line">
+						<div class="h-full bg-accent transition-all" style="width: {imageJob.percent}%"></div>
 					</div>
 					{#if imageJob.state === JobState.FINISHED || imageJob.state === JobState.CANCELLED}
-						<p class="text-sm text-gray-600 dark:text-gray-400">{result('Images', imageJob)}</p>
+						<p class="text-sm text-fg-muted">{result('Images', imageJob)}</p>
 					{/if}
 				</div>
 			{/if}
 			{#if videoJob}
 				<!-- No bar: progress only moves when a whole file finishes transcoding. -->
 				<div class="space-y-2">
-					<p class="text-sm text-gray-900 dark:text-white">
+					<p class="text-sm text-fg">
 						{hasEnded(videoJob)
 							? `Videos: processed ${videoJob.numProcessed} of ${videoJob.numFiles}`
 							: `Videos: transcoding ${Math.min(videoJob.numProcessed + 1, videoJob.numFiles)} of ${videoJob.numFiles}…`}
 					</p>
 					{#if videoJob.state === JobState.FINISHED || videoJob.state === JobState.CANCELLED}
-						<p class="text-sm text-gray-600 dark:text-gray-400">{result('Videos', videoJob)}</p>
+						<p class="text-sm text-fg-muted">{result('Videos', videoJob)}</p>
 					{/if}
 					{#if showHdrHint}
-						<p class="text-sm text-amber-700 dark:text-amber-400">{HDR_HINT}</p>
+						<p class="text-sm text-warning-text">{HDR_HINT}</p>
 					{/if}
 				</div>
 			{/if}
 			{#if stopping && isDownloading}
-				<p class="text-sm text-gray-600 dark:text-gray-400">Stopping…</p>
+				<p class="text-sm text-fg-muted">Stopping…</p>
 			{/if}
 		</div>
 	{:else}
-		<p class="text-sm text-gray-900 dark:text-white">
+		<p class="text-sm text-fg">
 			{counts.images + counts.videos === 0
 				? 'There is nothing new to import.'
 				: 'Starting the import…'}

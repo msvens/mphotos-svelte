@@ -34,10 +34,10 @@
 
 {#if loading}
 	<div class="flex min-h-[calc(100vh-200px)] items-center justify-center">
-		<div class="animate-pulse text-gray-400">Loading...</div>
+		<div class="animate-pulse text-fg-muted">Loading...</div>
 	</div>
 {:else if !selected}
-	<div class="py-12 text-center text-gray-400">Camera not found</div>
+	<div class="py-12 text-center text-fg-muted">Camera not found</div>
 {:else}
 	<div class="flex flex-col sm:flex-row">
 		<SideMenu

@@ -1,8 +1,7 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
 
-	let { class: cls = 'text-gray-900 dark:text-white', ...rest }: SVGAttributes<SVGSVGElement> =
-		$props();
+	let { class: cls = 'text-fg', ...rest }: SVGAttributes<SVGSVGElement> = $props();
 </script>
 
 <svg class={cls} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1085.68 1085.68" {...rest}>

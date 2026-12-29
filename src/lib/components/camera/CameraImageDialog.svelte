@@ -49,7 +49,7 @@
 
 <Dialog {open} onclose={onClose} title="Image URL">
 	<div class="space-y-4">
-		<p class="text-sm text-gray-600 dark:text-gray-400">Choose Image for this Camera</p>
+		<p class="text-sm text-fg-muted">Choose Image for this Camera</p>
 
 		<TextField label="Url" bind:value={url} />
 
@@ -62,7 +62,7 @@
 				class="hidden"
 			/>
 			<div
-				class="w-full rounded border border-gray-300 bg-transparent px-4 py-3 pr-40 text-sm text-gray-900 dark:border-gray-600 dark:text-white"
+				class="w-full rounded-field border-(length:--ui-border-width) border-(--ui-field-border) bg-transparent px-4 py-3 pr-40 text-sm text-fg"
 			>
 				{filesText}
 			</div>

@@ -30,12 +30,12 @@
 
 <div class="space-y-6">
 	<div class="space-y-4">
-		<h3 class="text-lg font-medium text-gray-900 dark:text-white">Delete All Photos</h3>
-		<p class="text-sm text-gray-900 dark:text-white">
+		<h3 class="text-lg font-medium text-fg">Delete All Photos</h3>
+		<p class="text-sm text-fg">
 			<strong>Warning!</strong> This action removes all photos from the service and deletes all physical
 			copies from the server. This operation cannot be undone.
 		</p>
-		<p class="text-sm text-gray-600 dark:text-gray-400">
+		<p class="text-sm text-fg-muted">
 			Total photos in service: <strong>{photoCount}</strong>
 		</p>
 		<Button
@@ -57,7 +57,7 @@
 		color="error"
 		onconfirm={handleDeleteAll}
 	>
-		<p class="text-sm text-gray-900 dark:text-white">
+		<p class="text-sm text-fg">
 			Are you sure you want to delete all <strong>{photoCount}</strong> photos? This will remove all image
 			data from the server and cannot be undone.
 		</p>

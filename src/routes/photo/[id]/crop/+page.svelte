@@ -30,6 +30,7 @@
 	});
 </script>
 
+<!-- Black like the crop screen, in every theme. -->
 {#if app.loading || loading}
 	<div class="flex min-h-[calc(100dvh-var(--nav-height))] items-center justify-center bg-black">
 		<div class="text-white">Loading...</div>

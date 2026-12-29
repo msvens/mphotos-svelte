@@ -21,6 +21,7 @@
 	/** Fewer photos than this leave the carousel looking empty. */
 	const MIN_CAROUSEL_PHOTOS = 8;
 
+	// Fixed on purpose: white on the photo, in every theme.
 	const OVERLAY_BUTTON = 'text-white hover:bg-white/20 max-sm:size-6';
 
 	/** Owner only. Off shows every photo; on narrows to the photostream album. */

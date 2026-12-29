@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, TextField, toast } from '@msvens/mellow-ui';
+	import { Button, Notice, TextField, toast } from '@msvens/mellow-ui';
 	import { getAppState } from '$lib/stores/app.svelte';
 	import { userService } from '$lib/api/services';
 	import Divider from '$lib/components/ui/Divider.svelte';
@@ -34,7 +34,7 @@
 <div class="space-y-8">
 	<div class="text-center">
 		<h1 class="mb-4 text-2xl font-light">Profile</h1>
-		<p class="text-gray-600 dark:text-gray-400">Edit your profile information</p>
+		<p class="text-fg-muted">Edit your profile information</p>
 	</div>
 
 	<Divider />
@@ -46,18 +46,14 @@
 			<TextField label="Profile Picture" bind:value={pic} placeholder="Profile picture URL" />
 
 			{#if picError}
-				<div
-					class="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-900/20"
-				>
-					<p class="text-sm text-red-600 dark:text-red-400">
-						⚠️ Your profile picture is broken or the photo has been deleted
-					</p>
-				</div>
+				<Notice tone="error" class="mt-2">
+					Your profile picture is broken or the photo has been deleted
+				</Notice>
 			{/if}
 
 			<!-- Preview shows the *saved* picture, not the URL being typed. -->
 			<div class="mt-3 flex items-center gap-4">
-				<span class="text-sm text-gray-600 dark:text-gray-400">Current picture:</span>
+				<span class="text-sm text-fg-muted">Current picture:</span>
 				{#if app.user.pic && !picError}
 					<img
 						src={app.user.pic}
@@ -66,7 +62,7 @@
 						class="h-16 w-16 rounded-full object-cover"
 					/>
 				{:else}
-					<ProfileIcon class="h-16 w-16 text-gray-400 dark:text-gray-500" />
+					<ProfileIcon class="h-16 w-16 text-fg-muted" />
 				{/if}
 			</div>
 		</div>

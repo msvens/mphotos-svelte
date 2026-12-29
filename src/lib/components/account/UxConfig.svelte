@@ -82,7 +82,7 @@
 </script>
 
 <div class="max-w-2xl space-y-6">
-	<p class="text-sm text-gray-600 dark:text-gray-400">
+	<p class="text-sm text-fg-muted">
 		Changes show right away, but only to you, until you save them. The photostream album changes
 		when you save.
 	</p>
@@ -166,7 +166,7 @@
 				disabled={app.uxConfig.photoGallery === 'grid'}
 			/>
 		</div>
-		<p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+		<p class="mt-2 text-sm text-fg-muted">
 			Shown to visitors. Changing it turns on “View as visitor” on the landing page.
 		</p>
 	</div>
